@@ -17,6 +17,14 @@ function normalize(text: string): string {
     .toLowerCase();
 }
 
+/** Mots cherchés. Chacun doit être présent dans le produit. */
+export function toWords(search: string): string[] {
+  return normalize(search).split(/\s+/).filter(Boolean);
+}
+
+/** Compare octet par octet, comme la base : localeCompare ignore les tirets. */
+const bySlug = (a: Product, b: Product) => (a.slug < b.slug ? -1 : 1);
+
 const comparators: Record<Sort, (a: Product, b: Product) => number> = {
   recents: (a, b) => b.publishedAt.localeCompare(a.publishedAt),
   notes: (a, b) =>
@@ -46,7 +54,7 @@ export function createLocalCatalogue(
 
   return {
     async listProducts(query) {
-      const words = normalize(query.search).split(/\s+/).filter(Boolean);
+      const words = toWords(query.search);
       const found = products
         .filter(
           (product) =>
@@ -60,10 +68,7 @@ export function createLocalCatalogue(
               discountPercent(product.price, product.compareAt) !== null),
         )
         // Le slug départage les égalités, pour une pagination stable.
-        .sort(
-          (a, b) =>
-            comparators[query.sort](a, b) || a.slug.localeCompare(b.slug),
-        );
+        .sort((a, b) => comparators[query.sort](a, b) || bySlug(a, b));
 
       const pageCount = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
       const page = Math.min(query.page, pageCount);
@@ -94,7 +99,12 @@ export function createLocalCatalogue(
         Number(item.categorySlug === product.categorySlug);
       return products
         .filter(({ slug }) => slug !== product.slug)
-        .sort((a, b) => isSameCategory(b) - isSameCategory(a))
+        .sort(
+          (a, b) =>
+            isSameCategory(b) - isSameCategory(a) ||
+            comparators.recents(a, b) ||
+            bySlug(a, b),
+        )
         .slice(0, limit);
     },
 

@@ -83,7 +83,9 @@ test("un paiement refusé garde le panier et permet de réessayer", async ({
   ).toBeVisible();
   await page.goto("/commande");
   await pay(page, "Refuser le paiement");
-  await expect(page.getByText("Le paiement n’a pas abouti")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Le paiement n’a pas abouti" }),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: /^Télécharger/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Réessayer le paiement" }).click();
   await expect(page.getByRole("button", { name: /^Payer/ })).toBeVisible();
@@ -97,16 +99,22 @@ test("un paiement en attente se confirme sans recharger", async ({
 }) => {
   await page.goto("/commande?produit=budget-de-commerce");
   await pay(page, "Revenir sans payer");
-  await expect(page.getByText("Vérification du paiement")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Vérification du paiement" }),
+  ).toBeVisible();
 
   const resume = page.getByRole("link", { name: "Reprendre le paiement" });
   const other = await context.newPage();
   await other.goto((await resume.getAttribute("href"))!);
   await other.getByRole("button", { name: "Accepter le paiement" }).click();
-  await expect(other.getByText("Paiement confirmé")).toBeVisible();
+  await expect(
+    other.getByRole("heading", { name: "Paiement confirmé" }),
+  ).toBeVisible();
   await other.close();
   await page.bringToFront();
-  await expect(page.getByText("Paiement confirmé")).toBeVisible({
+  await expect(
+    page.getByRole("heading", { name: "Paiement confirmé" }),
+  ).toBeVisible({
     timeout: 12_000,
   });
 });
@@ -114,7 +122,9 @@ test("un paiement en attente se confirme sans recharger", async ({
 test("un montant incorrect ne livre rien", async ({ page }) => {
   await page.goto("/commande?produit=budget-de-commerce");
   await pay(page, "Payer un montant incorrect");
-  await expect(page.getByText("Paiement en cours de contrôle")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Paiement en cours de contrôle" }),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: /^Télécharger/ })).toHaveCount(0);
 });
 

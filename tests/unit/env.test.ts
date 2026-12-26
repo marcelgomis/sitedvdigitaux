@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "@/lib/env";
+import { getSupabaseConfig, parseEnv } from "@/lib/env";
+
+const supabase = {
+  SUPABASE_URL: "https://exemple.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+  SUPABASE_SECRET_KEY: "sb_secret_test",
+};
+const production = {
+  VERCEL_ENV: "production",
+  NEXT_PUBLIC_SITE_URL: "https://exemple.sn",
+};
 
 describe("parseEnv", () => {
   it("utilise l'adresse locale par défaut", () => {
@@ -12,22 +22,35 @@ describe("parseEnv", () => {
 
   it("exige https en production", () => {
     expect(() => parseEnv({ VERCEL_ENV: "production" })).toThrow(/https/);
-    expect(() =>
-      parseEnv({
-        VERCEL_ENV: "production",
-        NEXT_PUBLIC_SITE_URL: "https://exemple.sn",
-      }),
-    ).not.toThrow();
+    expect(() => parseEnv({ ...production, ...supabase })).not.toThrow();
   });
 
   it("refuse le faux paiement en production", () => {
     expect(() =>
       parseEnv({
-        VERCEL_ENV: "production",
-        NEXT_PUBLIC_SITE_URL: "https://exemple.sn",
+        ...production,
+        ...supabase,
         PAYMENT_PROVIDER: "simulation",
       }),
     ).toThrow(/PAYMENT_PROVIDER/);
+  });
+
+  it("exige Supabase en production, au complet partout ailleurs", () => {
+    expect(() => parseEnv(production)).toThrow(/SUPABASE_URL/);
+    expect(getSupabaseConfig({})).toBeUndefined();
+    expect(getSupabaseConfig(supabase)?.url).toBe(supabase.SUPABASE_URL);
+    expect(() => parseEnv({ ...supabase, SUPABASE_SECRET_KEY: "" })).toThrow(
+      /SUPABASE_SECRET_KEY/,
+    );
+  });
+
+  it("refuse deux clés Supabase inversées", () => {
+    expect(() =>
+      parseEnv({
+        ...supabase,
+        SUPABASE_PUBLISHABLE_KEY: supabase.SUPABASE_SECRET_KEY,
+      }),
+    ).toThrow(/SUPABASE_PUBLISHABLE_KEY/);
   });
 
   it("nomme la variable fautive sans afficher sa valeur", () => {

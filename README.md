@@ -18,7 +18,21 @@ Le paiement est simulé : aucun argent ne circule. Après « Payer », une page 
 
 La simulation est active avec `npm run dev`. Avec `npm start`, elle demande `PAYMENT_PROVIDER=simulation`. Elle est refusée en production.
 
-Les commandes sont gardées en mémoire et disparaissent quand le serveur redémarre, jusqu'à l'arrivée de Supabase en phase 3.
+Sans Supabase configuré, les commandes sont gardées en mémoire et disparaissent quand le serveur redémarre.
+
+## Base de données
+
+Sans les trois valeurs `SUPABASE_*`, le site utilise des produits de démonstration. Pour relier un projet Supabase **de développement** :
+
+1. `npm run supabase -- login`
+2. `npm run supabase -- link <référence du projet>`
+3. `npm run supabase -- db push --remote --include-seed` crée les tables et ajoute les produits fictifs
+4. Remplir `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` et `SUPABASE_SECRET_KEY` dans `.env.local`
+5. `npm run test:supabase` vérifie que tout répond comme prévu
+
+Ne jamais utiliser `--include-seed` sur la base de production : ces produits sont fictifs.
+
+Après une modification des tables, ajouter un fichier dans `supabase/migrations`, refaire l'étape 3, puis lancer `npm run db:types`.
 
 ## Vérifier
 
@@ -27,7 +41,8 @@ Les commandes sont gardées en mémoire et disparaissent quand le serveur redém
 | `npm run lint`                   | Règles de code                              |
 | `npm run format:check`           | Mise en forme                               |
 | `npm run typecheck`              | Types TypeScript                            |
-| `npm test`                       | Tests unitaires                             |
+| `npm test`                       | Tests unitaires et règles d'accès à la base |
+| `npm run test:supabase`          | Lecture et écriture sur un vrai Supabase    |
 | `npm run build`, puis `test:e2e` | Parcours dans un navigateur (Edge en local) |
 
 Les mêmes vérifications tournent dans GitHub Actions à chaque envoi.

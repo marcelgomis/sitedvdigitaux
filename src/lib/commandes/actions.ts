@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { catalogue } from "@/lib/data";
+import { liveCatalogue } from "@/lib/data/source";
 import { getPaymentProvider } from "@/lib/paiement";
 import { checkoutSchema } from "@/lib/validation/commande";
 import { orderStore, rememberOrder } from ".";
@@ -55,7 +55,7 @@ export async function startCheckout(
   let redirectUrl: string;
   try {
     const result = await createOrder(parsed.data, {
-      catalogue,
+      catalogue: liveCatalogue,
       store: orderStore,
       provider,
     });

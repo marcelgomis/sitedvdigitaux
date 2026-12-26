@@ -16,6 +16,6 @@ export default defineConfig({
   test: {
     // jsdom est lent : seuls les tests de composants le demandent.
     environment: "node",
-    include: ["tests/unit/**/*.test.{ts,tsx}"],
+    include: ["tests/{unit,db}/**/*.test.{ts,tsx}"],
   },
 });
