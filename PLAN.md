@@ -1,6 +1,6 @@
 # Plan d'implémentation : boutique de produits digitaux
 
-Version 1.1, 26 décembre 2026. D1 validée : Next.js 16. Phase 0 faite en local, reste l'envoi sur GitHub.
+Version 1.2, 26 décembre 2026. D1 validée : Next.js 16. Phases 0 et 1 faites en local, reste l'envoi sur GitHub.
 
 ## 1. Ce qu'on construit
 
@@ -111,7 +111,7 @@ Node 26, npm et Git sont installés. Docker, GitHub CLI, Supabase CLI et Vercel 
 - Un grand panneau blanc arrondi posé sur un fond gris clair ; cartes grises à l'intérieur du panneau blanc, et inversement.
 - Rayons : environ 28 px pour les panneaux, 24 px pour les cartes, 16 px pour les images, pilule pour boutons, champs et filtres.
 - Presque aucune ombre, réservée aux boutons ronds flottants.
-- Prix en gras très visible, rouge s'il y a une promo, ancien prix barré à côté. Ce rouge sur carte grise a un contraste de 4,3 : à réserver aux textes d'au moins 19 px en gras.
+- Prix en gras très visible, rouge s'il y a une promo, ancien prix barré à côté. Le texte rouge utilise `#BE123C`, plus foncé que le badge, pour rester lisible sur fond gris.
 - Zones tactiles d'au moins 44 px.
 
 ### Correspondance captures → composants
@@ -311,10 +311,10 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 **Terminé quand :** le build et la CI sont verts, aucun secret dans Git.
 
 ### Phase 1 : interface d'après les captures
-- [ ] Composants de base, en-tête, tiroir, barre du bas, pied de page
-- [ ] Catalogue, fiche produit, panier, paiement, favoris
-- [ ] Connexion, compte et admin (visuel seulement)
-- [ ] Version ordinateur, états vides, chargements et erreurs
+- [x] Composants de base, en-tête, tiroir, barre du bas, pied de page
+- [x] Catalogue, fiche produit, panier, paiement, favoris
+- [x] Connexion, compte et admin (visuel seulement)
+- [x] Version ordinateur, états vides, chargements et erreurs
 
 **Terminé quand :** toutes les pages sont comparées aux captures en 360, 390, 768 et 1280 px, sans débordement, utilisables au clavier.
 

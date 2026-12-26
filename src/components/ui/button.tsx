@@ -2,16 +2,25 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const variants = {
-  primary: "bg-brand text-white hover:bg-brand-strong",
+  primary: "bg-brand hover:bg-brand-strong text-white",
   secondary: "bg-panel text-ink border-line hover:bg-canvas border",
 };
 
-type ButtonProps = ComponentProps<"button"> & {
-  variant?: keyof typeof variants;
-};
+type Variant = keyof typeof variants;
+
+/** À utiliser sur un lien qui doit ressembler à un bouton. */
+export function buttonClass(variant: Variant = "primary", className?: string) {
+  return cn(
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+    variants[variant],
+    className,
+  );
+}
+
+type ButtonProps = ComponentProps<"button"> & { variant?: Variant };
 
 export function Button({
-  variant = "primary",
+  variant,
   type = "button",
   className,
   ...props
@@ -19,11 +28,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-        variants[variant],
-        className,
-      )}
+      className={buttonClass(variant, className)}
       {...props}
     />
   );

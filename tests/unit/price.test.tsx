@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+import "./setup";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Price } from "@/components/ui/price";

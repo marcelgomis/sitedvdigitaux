@@ -16,12 +16,34 @@
 
   --color-digital: #047857;
   --color-promo: #e11d48;
+  /* Pour le texte rouge : lisible aussi sur fond gris. */
+  --color-promo-strong: #be123c;
   --color-accent: #7e22ce;
   --color-accent-soft: #f3e8ff;
 
   --radius-panel: 1.75rem;
   --radius-card: 1.5rem;
   --radius-media: 1rem;
+
+  --animate-glisser: glisser 200ms ease-out;
+  --animate-monter: monter 200ms ease-out;
+  --animate-fondu: fondu 150ms ease-out;
+
+  @keyframes glisser {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes monter {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fondu {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 :root {
@@ -45,4 +67,9 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Listes horizontales : elles défilent au doigt, sans barre visible. */
+@utility scrollbar-none {
+  scrollbar-width: none;
 }
