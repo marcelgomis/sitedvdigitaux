@@ -10,7 +10,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
+  // Au-delà de 2 navigateurs, une machine de 8 Go sature et fausse les tests.
   workers: 2,
+  // Les parcours complets et les contrôles de largeur visitent beaucoup de pages.
+  timeout: 60_000,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${port}`, trace: "on-first-retry" },
   projects: [
@@ -27,6 +30,7 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --port ${port}`,
     url: `http://localhost:${port}`,
+    env: { PAYMENT_PROVIDER: "simulation" },
     reuseExistingServer: false,
   },
 });

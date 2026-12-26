@@ -7,10 +7,14 @@ export const controlClass =
 type FieldProps = ComponentProps<"input"> & {
   label: string;
   hint?: string;
+  error?: string;
 };
 
-export function Field({ label, hint, className, ...props }: FieldProps) {
+export function Field({ label, hint, error, className, ...props }: FieldProps) {
   const id = useId();
+  const describedBy = [error && `${id}-erreur`, hint && `${id}-aide`]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={id} className="block font-medium">
@@ -18,10 +22,19 @@ export function Field({ label, hint, className, ...props }: FieldProps) {
       </label>
       <input
         id={id}
-        aria-describedby={hint ? `${id}-aide` : undefined}
-        className={cn(controlClass, "h-12")}
+        aria-describedby={describedBy || undefined}
+        aria-invalid={error ? true : undefined}
+        className={cn(controlClass, "h-12", error && "border-promo-strong")}
         {...props}
       />
+      {error && (
+        <p
+          id={`${id}-erreur`}
+          className="text-sm font-medium text-promo-strong"
+        >
+          {error}
+        </p>
+      )}
       {hint && (
         <p id={`${id}-aide`} className="text-sm text-ink-muted">
           {hint}

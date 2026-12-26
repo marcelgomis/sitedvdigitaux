@@ -3,7 +3,6 @@ import { ProductCard } from "./product-card";
 
 type ProductGridProps = {
   products: Product[];
-  favorite?: boolean;
   headingLevel?: "h2" | "h3";
 };
 

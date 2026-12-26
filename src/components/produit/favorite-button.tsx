@@ -1,29 +1,25 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { useShop } from "@/lib/panier/store";
 
-type FavoriteButtonProps = {
-  title: string;
-  defaultFavorite?: boolean;
-  className?: string;
-};
+type FavoriteButtonProps = { slug: string; title: string; className?: string };
 
-/** L'état n'est pas encore conservé : ce sera fait en phase 2. */
 export function FavoriteButton({
+  slug,
   title,
-  defaultFavorite = false,
   className,
 }: FavoriteButtonProps) {
-  const [favorite, setFavorite] = useState(defaultFavorite);
+  const favorite = useShop(({ favorites }) => favorites.includes(slug));
+  const toggle = useShop(({ toggleFavorite }) => toggleFavorite);
   return (
     <button
       type="button"
       aria-pressed={favorite}
       aria-label={`Favori : ${title}`}
-      onClick={() => setFavorite((value) => !value)}
-      className={cn("group/coeur grid size-11 place-items-center", className)}
+      onClick={() => toggle(slug)}
+      className={cn("grid size-11 place-items-center", className)}
     >
       <span className="grid size-9 place-items-center rounded-full bg-panel shadow-sm">
         <Heart

@@ -11,6 +11,8 @@ export type Category = {
 
 export type Product = {
   slug: string;
+  /** Date de mise en ligne, au format AAAA-MM-JJ. */
+  publishedAt: string;
   title: string;
   summary: string;
   description: string[];

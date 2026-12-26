@@ -1,30 +1,32 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Catalogue } from "@/components/produit/catalogue";
-import { categories, findCategory, products } from "@/lib/data/demo";
+import { CataloguePage } from "@/components/produit/catalogue-page";
+import { catalogue } from "@/lib/data";
 
-export function generateStaticParams() {
-  return categories.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await catalogue.listCategories()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/categories/[slug]">): Promise<Metadata> {
-  return { title: findCategory((await params).slug)?.name };
+  const category = await catalogue.getCategory((await params).slug);
+  return { title: category?.name };
 }
 
 export default async function CategoryPage({
   params,
+  searchParams,
 }: PageProps<"/categories/[slug]">) {
-  const category = findCategory((await params).slug);
+  const category = await catalogue.getCategory((await params).slug);
   if (!category) notFound();
   return (
-    <Catalogue
+    <CataloguePage
       title={category.name}
       description={category.description}
-      products={products.filter((p) => p.categorySlug === category.slug)}
-      categories={categories}
+      categories={await catalogue.listCategories()}
       activeCategory={category.slug}
+      searchParams={searchParams}
     />
   );
 }

@@ -2,60 +2,108 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { SlidersHorizontal, X } from "lucide-react";
+import { useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
+import { useQueryForm } from "@/hooks/use-query-form";
+import { catalogueHref, type ProductQuery } from "@/lib/data/query";
 import type { Category } from "@/lib/data/types";
+import { formatFcfa } from "@/lib/prix";
+import { formats } from "./formats";
 
-const priceCaps = [
-  { value: "", label: "Tous les prix" },
-  { value: "2000", label: "Moins de 2 000 FCFA" },
-  { value: "5000", label: "Moins de 5 000 FCFA" },
-];
+const priceCaps = [2000, 4000, 6000];
 
-/** Présentation seule : les filtres seront actifs en phase 2. */
-export function FiltersForm({ categories }: { categories: Category[] }) {
+export type FiltersProps = {
+  basePath: string;
+  query: ProductQuery;
+  /** Vide quand le rayon est imposé par la page. */
+  categories: Category[];
+};
+
+export function FiltersForm(props: FiltersProps & { onApply?: () => void }) {
+  // La clé remet les cases en accord avec l'adresse (retour arrière, effacer).
   return (
-    <form action="/produits" className="space-y-6">
-      <fieldset className="space-y-1">
-        <legend className="mb-1 font-semibold">Rayon</legend>
-        {categories.map((category) => (
-          <label
-            key={category.slug}
-            className="flex min-h-11 items-center gap-3"
-          >
-            <input
+    <FiltersFields
+      key={catalogueHref(props.basePath, { ...props.query, page: 1 })}
+      {...props}
+    />
+  );
+}
+
+function FiltersFields({
+  basePath,
+  query,
+  categories,
+  onApply,
+}: FiltersProps & { onApply?: () => void }) {
+  const submit = useQueryForm();
+  return (
+    <form
+      action={basePath}
+      onSubmit={(event) => {
+        submit(event);
+        onApply?.();
+      }}
+      className="space-y-6"
+    >
+      {query.search && <input type="hidden" name="q" value={query.search} />}
+      {query.sort !== "recents" && (
+        <input type="hidden" name="tri" value={query.sort} />
+      )}
+      <fieldset>
+        <legend className="mb-1 font-semibold">Format</legend>
+        {Object.entries(formats).map(([value, { plural }]) => (
+          <Choice
+            key={value}
+            type="checkbox"
+            name="format"
+            value={value}
+            label={plural}
+            defaultChecked={query.formats.some((format) => format === value)}
+          />
+        ))}
+      </fieldset>
+      {categories.length > 0 && (
+        <fieldset>
+          <legend className="mb-1 font-semibold">Rayon</legend>
+          {categories.map(({ slug, name }) => (
+            <Choice
+              key={slug}
               type="checkbox"
               name="rayon"
-              value={category.slug}
-              className="size-5 accent-brand"
+              value={slug}
+              label={name}
+              defaultChecked={query.categories.includes(slug)}
             />
-            {category.name}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset className="space-y-1">
+          ))}
+        </fieldset>
+      )}
+      <fieldset>
         <legend className="mb-1 font-semibold">Prix</legend>
-        {priceCaps.map(({ value, label }) => (
-          <label key={label} className="flex min-h-11 items-center gap-3">
-            <input
-              type="radio"
-              name="prix"
-              value={value}
-              defaultChecked={value === ""}
-              className="size-5 accent-brand"
-            />
-            {label}
-          </label>
+        <Choice
+          type="radio"
+          name="prix"
+          value=""
+          label="Tous les prix"
+          defaultChecked={query.maxPrice === undefined}
+        />
+        {priceCaps.map((cap) => (
+          <Choice
+            key={cap}
+            type="radio"
+            name="prix"
+            value={String(cap)}
+            label={`${formatFcfa(cap)} ou moins`}
+            defaultChecked={query.maxPrice === cap}
+          />
         ))}
       </fieldset>
-      <label className="flex min-h-11 items-center gap-3 font-semibold">
-        <input
-          type="checkbox"
-          name="promo"
-          value="1"
-          className="size-5 accent-brand"
-        />
-        En promotion
-      </label>
+      <Choice
+        type="checkbox"
+        name="promo"
+        value="1"
+        label="En promotion"
+        defaultChecked={query.onSale}
+      />
       <Button type="submit" className="w-full">
         Appliquer
       </Button>
@@ -63,9 +111,27 @@ export function FiltersForm({ categories }: { categories: Category[] }) {
   );
 }
 
-export function FiltersDialog({ categories }: { categories: Category[] }) {
+type ChoiceProps = {
+  type: "checkbox" | "radio";
+  name: string;
+  value: string;
+  label: string;
+  defaultChecked: boolean;
+};
+
+function Choice({ label, ...props }: ChoiceProps) {
   return (
-    <Dialog.Root>
+    <label className="flex min-h-11 items-center gap-3">
+      <input {...props} className="size-5 accent-brand" />
+      {label}
+    </label>
+  );
+}
+
+export function FiltersDialog(props: FiltersProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         className={buttonClass(
           "secondary",
@@ -90,7 +156,7 @@ export function FiltersDialog({ categories }: { categories: Category[] }) {
               <X aria-hidden className="size-5" />
             </Dialog.Close>
           </div>
-          <FiltersForm categories={categories} />
+          <FiltersForm {...props} onApply={() => setOpen(false)} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -12,8 +12,9 @@ import {
   type NavItem,
   personalNav,
 } from "@/lib/navigation";
+import { useShop } from "@/lib/panier/store";
 
-export function NavDrawer({ cartCount }: { cartCount: number }) {
+export function NavDrawer() {
   return (
     <Dialog.Root>
       <Dialog.Trigger
@@ -37,14 +38,15 @@ export function NavDrawer({ cartCount }: { cartCount: number }) {
               <X aria-hidden className="size-5" />
             </Dialog.Close>
           </div>
-          <DrawerLinks cartCount={cartCount} />
+          <DrawerLinks />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 
-function DrawerLinks({ cartCount }: { cartCount: number }) {
+function DrawerLinks() {
+  const cartCount = useShop(({ cart }) => cart.length);
   const current = activeHref(usePathname(), [...discoverNav, ...personalNav]);
   return (
     <nav aria-label="Menu" className="flex-1 space-y-4 overflow-y-auto p-4">

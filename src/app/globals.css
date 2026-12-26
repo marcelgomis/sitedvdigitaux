@@ -13,6 +13,8 @@
   --color-brand: #c2410c;
   --color-brand-strong: #9a3412;
   --color-brand-soft: #fff7ed;
+  /* Orange du symbole, réservé au logo sur fond sombre. */
+  --color-logo: #f0591a;
 
   --color-digital: #047857;
   --color-promo: #e11d48;

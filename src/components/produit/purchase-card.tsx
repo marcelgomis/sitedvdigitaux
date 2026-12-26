@@ -1,5 +1,6 @@
-import { Check, Download, ShoppingCart } from "lucide-react";
+import { Check, Download } from "lucide-react";
 import Link from "next/link";
+import { AddToCartButton } from "@/components/panier/cart-buttons";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/panel";
@@ -12,7 +13,7 @@ import { Rating } from "./rating";
 const assurances = [
   "Téléchargement dès que le paiement est confirmé",
   "Paiement par Wave, Orange Money ou carte",
-  "Lien d’accès envoyé aussi par e-mail",
+  "Pas besoin de créer un compte",
 ];
 
 export function PurchaseCard({ product }: { product: Product }) {
@@ -54,16 +55,13 @@ export function PurchaseCard({ product }: { product: Product }) {
       </div>
       <div className="grid gap-3">
         <Link
-          href="/commande"
+          href={`/commande?produit=${product.slug}`}
           className={buttonClass("primary", "max-lg:hidden")}
         >
           <Download aria-hidden className="size-5" />
           Acheter
         </Link>
-        <Link href="/panier" className={buttonClass("secondary")}>
-          <ShoppingCart aria-hidden className="size-5" />
-          Ajouter au panier
-        </Link>
+        <AddToCartButton slug={product.slug} />
       </div>
       <ul className="space-y-2 text-sm">
         {assurances.map((text) => (
@@ -91,7 +89,10 @@ export function StickyBuyBar({ product }: { product: Product }) {
             {formatFcfa(product.price)}
           </span>
         </p>
-        <Link href="/commande" className={buttonClass("primary", "flex-1")}>
+        <Link
+          href={`/commande?produit=${product.slug}`}
+          className={buttonClass("primary", "flex-1")}
+        >
           <Download aria-hidden className="size-5" />
           Acheter
         </Link>

@@ -3,10 +3,8 @@ import { DemoBanner } from "@/components/mise-en-page/demo-banner";
 import { TabBar, TabBarView } from "@/components/mise-en-page/nav-links";
 import { SiteFooter } from "@/components/mise-en-page/site-footer";
 import { SiteHeader } from "@/components/mise-en-page/site-header";
-import { demoCart } from "@/lib/data/demo";
 
 export default function BoutiqueLayout({ children }: LayoutProps<"/">) {
-  const cartCount = demoCart.length;
   return (
     <div className="group/site">
       <a
@@ -16,13 +14,13 @@ export default function BoutiqueLayout({ children }: LayoutProps<"/">) {
         Aller au contenu
       </a>
       <DemoBanner />
-      <SiteHeader cartCount={cartCount} />
+      <SiteHeader />
       <main id="contenu" className="mx-auto max-w-6xl px-3 sm:px-6">
         {children}
       </main>
       <SiteFooter />
-      <Suspense fallback={<TabBarView cartCount={cartCount} />}>
-        <TabBar cartCount={cartCount} />
+      <Suspense fallback={<TabBarView />}>
+        <TabBar />
       </Suspense>
     </div>
   );

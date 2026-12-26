@@ -68,14 +68,6 @@ test("la galerie change de vue", async ({ page }) => {
   await expect(button).toHaveAttribute("aria-current", "true");
 });
 
-test("vider le panier affiche l'état vide", async ({ page }) => {
-  await page.goto("/panier");
-  const remove = page.getByRole("button", { name: /^Retirer/ });
-  await remove.first().click();
-  await remove.first().click();
-  await expect(page.getByText("Votre panier est vide")).toBeVisible();
-});
-
 test("un mot de passe ne part jamais dans l'adresse", async ({ page }) => {
   await page.goto("/connexion");
   await page.getByLabel("E-mail").fill("test@example.com");

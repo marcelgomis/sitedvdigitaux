@@ -10,13 +10,11 @@ import { Rating } from "./rating";
 
 type ProductCardProps = {
   product: Product;
-  favorite?: boolean;
   headingLevel?: "h2" | "h3";
 };
 
 export function ProductCard({
   product,
-  favorite,
   headingLevel: Heading = "h2",
 }: ProductCardProps) {
   const discount = discountPercent(product.price, product.compareAt);
@@ -30,8 +28,8 @@ export function ProductCard({
         </Badge>
       )}
       <FavoriteButton
+        slug={product.slug}
         title={product.title}
-        defaultFavorite={favorite}
         className="absolute top-2.5 right-2.5 z-10 sm:top-3.5 sm:right-3.5"
       />
       <div className="flex flex-1 flex-col gap-2 px-1.5 pt-3 pb-2">

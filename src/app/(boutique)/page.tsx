@@ -4,10 +4,13 @@ import { ProductCover } from "@/components/produit/product-cover";
 import { ProductGrid } from "@/components/produit/product-grid";
 import { buttonClass } from "@/components/ui/button";
 import { Card, Panel } from "@/components/ui/panel";
-import { categories, products } from "@/lib/data/demo";
+import { catalogue } from "@/lib/data";
+import { defaultQuery } from "@/lib/data/query";
 
 /** Accueil simple : la vraie landing page est construite en phase 6. */
-export default function HomePage() {
+export default async function HomePage() {
+  const categories = await catalogue.listCategories();
+  const { products } = await catalogue.listProducts(defaultQuery);
   return (
     <Panel className="space-y-10">
       <Card className="grid items-center gap-6 sm:p-8 md:grid-cols-2">

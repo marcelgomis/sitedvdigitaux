@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { DownloadList } from "@/components/panier/payment-result";
+import { DownloadList } from "@/components/panier/download-list";
 import { PageTitle } from "@/components/ui/page-title";
-import { demoCart } from "@/lib/data/demo";
+import { demoPurchases } from "@/lib/data/demo";
 
 export const metadata: Metadata = { title: "Mes achats" };
 
@@ -10,9 +10,16 @@ export default function PurchasesPage() {
     <>
       <PageTitle
         title="Mes achats"
-        description="Vos fichiers restent disponibles ici."
+        description="Exemple : vos vrais achats apparaîtront ici avec les comptes."
       />
-      <DownloadList products={demoCart} />
+      <DownloadList
+        enabled={false}
+        items={demoPurchases.map((product) => ({
+          id: product.slug,
+          title: product.title,
+          file: product.file,
+        }))}
+      />
     </>
   );
 }

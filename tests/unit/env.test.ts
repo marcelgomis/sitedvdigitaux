@@ -20,6 +20,16 @@ describe("parseEnv", () => {
     ).not.toThrow();
   });
 
+  it("refuse le faux paiement en production", () => {
+    expect(() =>
+      parseEnv({
+        VERCEL_ENV: "production",
+        NEXT_PUBLIC_SITE_URL: "https://exemple.sn",
+        PAYMENT_PROVIDER: "simulation",
+      }),
+    ).toThrow(/PAYMENT_PROVIDER/);
+  });
+
   it("nomme la variable fautive sans afficher sa valeur", () => {
     const parse = () => parseEnv({ NEXT_PUBLIC_SITE_URL: "valeur-secrete" });
     expect(parse).toThrow(/NEXT_PUBLIC_SITE_URL/);

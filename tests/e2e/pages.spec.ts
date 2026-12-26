@@ -4,12 +4,15 @@ import { expect, type Page, test } from "@playwright/test";
 const paths = [
   "/",
   "/produits",
+  "/produits?page=2",
+  "/produits?q=introuvable",
   "/categories/creation",
   "/produits/vendre-sur-whatsapp",
   "/produits/budget-de-commerce",
   "/favoris",
   "/panier",
   "/commande",
+  "/commande?produit=vendre-sur-whatsapp",
   "/commande/retour",
   "/suivi",
   "/connexion",
@@ -24,7 +27,6 @@ const paths = [
   "/admin/produits/nouveau",
   "/admin/commandes",
   "/admin/avis",
-  "/apercu",
 ];
 
 const widths = [360, 390, 768, 1280];
@@ -48,7 +50,7 @@ for (const path of paths) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     // Le nom du site apparaît une seule fois dans le titre.
-    expect((await page.title()).split("Boutique digitale")).toHaveLength(2);
+    expect((await page.title()).split("ZENTROsn")).toHaveLength(2);
 
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(

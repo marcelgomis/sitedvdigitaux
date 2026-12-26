@@ -5,7 +5,7 @@ import { formats } from "@/components/produit/formats";
 import { ProductCover } from "@/components/produit/product-cover";
 import { buttonClass } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/page-title";
-import { products } from "@/lib/data/demo";
+import { products } from "@/lib/data/demo-products";
 import { formatFcfa } from "@/lib/prix";
 
 export const metadata: Metadata = { title: "Produits" };

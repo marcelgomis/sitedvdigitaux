@@ -1,19 +1,45 @@
+import { SearchX } from "lucide-react";
 import type { Metadata } from "next";
-import { CheckoutForm } from "@/components/panier/checkout-form";
+import { Suspense } from "react";
+import { CartSkeleton } from "@/components/panier/cart-view";
+import { Checkout } from "@/components/panier/checkout";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageTitle } from "@/components/ui/page-title";
 import { Panel } from "@/components/ui/panel";
-import { demoCart } from "@/lib/data/demo";
+import { catalogue } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Paiement" };
 
-export default function CheckoutPage() {
+export default function CheckoutPage({ searchParams }: PageProps<"/commande">) {
   return (
     <Panel className="space-y-6">
       <PageTitle
         title="Paiement"
-        description="Pas besoin de compte : un e-mail suffit pour recevoir vos fichiers."
+        description="Pas besoin de compte : un e-mail et un téléphone suffisent."
       />
-      <CheckoutForm items={demoCart} />
+      <Suspense fallback={<CartSkeleton />}>
+        <RequestedCheckout searchParams={searchParams} />
+      </Suspense>
     </Panel>
   );
+}
+
+async function RequestedCheckout({
+  searchParams,
+}: Pick<PageProps<"/commande">, "searchParams">) {
+  const { produit } = await searchParams;
+  if (produit === undefined) return <Checkout />;
+
+  const product = await catalogue.getProduct(String(produit));
+  if (!product) {
+    return (
+      <EmptyState
+        icon={SearchX}
+        title="Ce produit n’est plus en vente"
+        description="Retrouvez les produits disponibles dans le catalogue."
+        action={{ href: "/produits", label: "Voir les produits" }}
+      />
+    );
+  }
+  return <Checkout product={product} />;
 }

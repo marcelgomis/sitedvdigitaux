@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { activeHref, discoverNav, tabNav } from "@/lib/navigation";
+import { useShop } from "@/lib/panier/store";
 import { CountBadge } from "./icon-link";
 
 /** Liens de l'en-tête, sur ordinateur. */
@@ -35,22 +36,12 @@ export function HeaderNavView({ current }: { current?: string }) {
 }
 
 /** Barre du bas, sur mobile. Masquée quand une barre d'achat est présente. */
-export function TabBar({ cartCount }: { cartCount: number }) {
-  return (
-    <TabBarView
-      cartCount={cartCount}
-      current={activeHref(usePathname(), tabNav)}
-    />
-  );
+export function TabBar() {
+  return <TabBarView current={activeHref(usePathname(), tabNav)} />;
 }
 
-export function TabBarView({
-  cartCount,
-  current,
-}: {
-  cartCount: number;
-  current?: string;
-}) {
+export function TabBarView({ current }: { current?: string }) {
+  const cartCount = useShop(({ cart }) => cart.length);
   return (
     <nav
       aria-label="Navigation rapide"

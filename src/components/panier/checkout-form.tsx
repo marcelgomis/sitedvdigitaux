@@ -1,12 +1,11 @@
 "use client";
 
-import { Lock } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
+import { Lock, TriangleAlert } from "lucide-react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DemoForm } from "@/components/ui/demo-form";
 import { Field } from "@/components/ui/field";
 import { Card } from "@/components/ui/panel";
+import { type CheckoutState, startCheckout } from "@/lib/commandes/actions";
 import type { Product } from "@/lib/data/types";
 import { formatFcfa } from "@/lib/prix";
 import { OrderSummary } from "./order-summary";
@@ -21,22 +20,22 @@ const methods = [
   { value: "carte", label: "Carte bancaire", hint: "Visa ou Mastercard" },
 ];
 
+const initialState: CheckoutState = {};
+
 export function CheckoutForm({ items }: { items: Product[] }) {
+  const [state, submit, pending] = useActionState(startCheckout, initialState);
   const [email, setEmail] = useState("");
   const total = items.reduce((sum, { price }) => sum + price, 0);
+  const method = state.values?.method || "wave";
 
   return (
-    <DemoForm
-      notice={
-        <>
-          Démonstration : aucun paiement n’a lieu.{" "}
-          <Link href="/commande/retour" className="underline">
-            Voir la page de confirmation
-          </Link>
-        </>
-      }
-    >
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+    <form action={submit}>
+      {items.map(({ slug }) => (
+        <input key={slug} type="hidden" name="slug" value={slug} />
+      ))}
+      <input type="hidden" name="expectedTotal" value={total} />
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
           <Card aria-labelledby="coordonnees" className="space-y-4">
             <h2 id="coordonnees" className="text-xl font-bold">
@@ -50,7 +49,8 @@ export function CheckoutForm({ items }: { items: Product[] }) {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              hint="Le lien de téléchargement sera envoyé à cette adresse."
+              error={state.fieldErrors?.email?.[0]}
+              hint="Il servira à retrouver votre commande."
             />
             {email.includes("@") && (
               <p className="rounded-2xl bg-panel p-4">
@@ -61,29 +61,32 @@ export function CheckoutForm({ items }: { items: Product[] }) {
             <Field
               label="Téléphone"
               type="tel"
-              name="telephone"
+              name="phone"
               autoComplete="tel"
               inputMode="tel"
               placeholder="77 000 00 00"
               required
+              defaultValue={state.values?.phone}
+              error={state.fieldErrors?.phone?.[0]}
             />
           </Card>
 
           <Card aria-labelledby="paiement">
-            <fieldset className="space-y-3">
+            {/* La clé garde le choix : React vide le formulaire à l'envoi. */}
+            <fieldset key={method} className="space-y-3">
               <legend id="paiement" className="mb-3 text-xl font-bold">
                 Moyen de paiement
               </legend>
-              {methods.map(({ value, label, hint }, index) => (
+              {methods.map(({ value, label, hint }) => (
                 <label
                   key={value}
                   className="flex min-h-16 items-center gap-4 rounded-2xl border-2 border-transparent bg-panel px-4 py-3 has-checked:border-brand"
                 >
                   <input
                     type="radio"
-                    name="moyen"
+                    name="method"
                     value={value}
-                    defaultChecked={index === 0}
+                    defaultChecked={value === method}
                     className="size-5 accent-brand"
                   />
                   <span>
@@ -98,9 +101,17 @@ export function CheckoutForm({ items }: { items: Product[] }) {
 
         <Card className="space-y-5">
           <OrderSummary items={items} showItems />
-          <Button type="submit" className="w-full">
+          <div role="alert">
+            {state.message && !pending && (
+              <p className="flex gap-2 rounded-2xl bg-rose-100 p-4 text-sm font-medium text-rose-900">
+                <TriangleAlert aria-hidden className="size-5 shrink-0" />
+                {state.message}
+              </p>
+            )}
+          </div>
+          <Button type="submit" disabled={pending} className="w-full">
             <Lock aria-hidden className="size-5" />
-            Payer {formatFcfa(total)}
+            {pending ? "Un instant…" : `Payer ${formatFcfa(total)}`}
           </Button>
           <p className="text-sm text-ink-muted">
             Le paiement se fait sur la page sécurisée du prestataire. Nous ne
@@ -108,6 +119,6 @@ export function CheckoutForm({ items }: { items: Product[] }) {
           </p>
         </Card>
       </div>
-    </DemoForm>
+    </form>
   );
 }

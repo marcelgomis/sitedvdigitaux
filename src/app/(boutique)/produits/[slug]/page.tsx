@@ -8,35 +8,29 @@ import { ProductGrid } from "@/components/produit/product-grid";
 import { PurchaseCard, StickyBuyBar } from "@/components/produit/purchase-card";
 import { Rating } from "@/components/produit/rating";
 import { Card, Panel } from "@/components/ui/panel";
-import { findProduct, products, reviews } from "@/lib/data/demo";
+import { catalogue } from "@/lib/data";
+import { reviews } from "@/lib/data/demo";
 import type { Product } from "@/lib/data/types";
 import { formatDate } from "@/lib/date";
 
-export function generateStaticParams() {
-  return products.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await catalogue.listProductSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/produits/[slug]">): Promise<Metadata> {
-  const product = findProduct((await params).slug);
+  const product = await catalogue.getProduct((await params).slug);
   return { title: product?.title, description: product?.summary };
 }
 
 export default async function ProductPage({
   params,
 }: PageProps<"/produits/[slug]">) {
-  const product = findProduct((await params).slug);
+  const product = await catalogue.getProduct((await params).slug);
   if (!product) notFound();
 
-  const related = products
-    .filter((item) => item.slug !== product.slug)
-    .sort(
-      (a, b) =>
-        Number(b.categorySlug === product.categorySlug) -
-        Number(a.categorySlug === product.categorySlug),
-    )
-    .slice(0, 4);
+  const related = await catalogue.listRelated(product, 4);
 
   return (
     <Panel className="space-y-8">

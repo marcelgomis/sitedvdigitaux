@@ -1,6 +1,6 @@
 # Plan d'implémentation : boutique de produits digitaux
 
-Version 1.2, 26 décembre 2026. D1 validée : Next.js 16. Phases 0 et 1 faites en local, reste l'envoi sur GitHub.
+Version 1.3, 26 décembre 2026. Boutique nommée ZENTROsn, Next.js 16. Phases 0, 1 et 2 faites en local, reste l'envoi sur GitHub.
 
 ## 1. Ce qu'on construit
 
@@ -35,7 +35,7 @@ Le plan est écrit avec l'option recommandée. Changer une réponse modifie les 
 | D2 | Un vendeur ou plusieurs | **Un seul : toi** | Phases 3 à 5 : inscription vendeur, vérification d'identité, commissions, reversements |
 | D3 | Prestataire de paiement | **PayDunya** (Wave + Orange Money + carte), à confirmer après lecture de sa doc officielle | Phase 5, un seul fichier adaptateur |
 | D4 | Achat sans compte | **Oui**, avec e-mail et lien d'accès sécurisé | Phases 4 et 5 |
-| D5 | Nom, logo, domaine | À fournir par toi | Phases 1, 6 et 8 |
+| D5 | Nom, logo, domaine | Nom : ZENTROsn. Logo dans `marque/`. Domaine à fournir | Phases 1, 6 et 8 |
 
 ### D1 : pourquoi je déconseille Next.js 14
 
@@ -319,10 +319,10 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 **Terminé quand :** toutes les pages sont comparées aux captures en 360, 390, 768 et 1280 px, sans débordement, utilisables au clavier.
 
 ### Phase 2 : interactions avec données locales
-- [ ] Une vingtaine de produits de démonstration, clairement marqués comme tels
-- [ ] Recherche, filtres, tri et pagination dans l'URL
-- [ ] Panier et favoris conservés après rechargement
-- [ ] Parcours d'achat complet avec le faux prestataire
+- [x] Une vingtaine de produits de démonstration, clairement marqués comme tels
+- [x] Recherche, filtres, tri et pagination dans l'URL
+- [x] Panier et favoris conservés après rechargement
+- [x] Parcours d'achat complet avec le faux prestataire
 
 **Terminé quand :** un test bout en bout va du catalogue au téléchargement simulé, et aucun lien n'est mort.
 

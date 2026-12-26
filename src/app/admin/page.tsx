@@ -2,7 +2,8 @@ import { OrderList } from "@/components/admin/order-list";
 import { SalesBars } from "@/components/admin/sales-bars";
 import { PageTitle } from "@/components/ui/page-title";
 import { Card } from "@/components/ui/panel";
-import { demoOrders, demoSales, products, sumPrices } from "@/lib/data/demo";
+import { demoOrders, demoSales, sumPrices } from "@/lib/data/demo";
+import { products } from "@/lib/data/demo-products";
 import { formatFcfa } from "@/lib/prix";
 
 export default function DashboardPage() {

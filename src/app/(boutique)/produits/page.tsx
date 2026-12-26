@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Catalogue } from "@/components/produit/catalogue";
-import { categories, products } from "@/lib/data/demo";
+import { CataloguePage } from "@/components/produit/catalogue-page";
+import { catalogue } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Produits digitaux" };
 
-export default function ProductsPage() {
+export default async function ProductsPage({
+  searchParams,
+}: PageProps<"/produits">) {
   return (
-    <Catalogue
+    <CataloguePage
       title="Produits digitaux"
       description="E-books, formations et modèles à télécharger après paiement Wave, Orange Money ou carte."
-      products={products}
-      categories={categories}
+      categories={await catalogue.listCategories()}
+      searchParams={searchParams}
     />
   );
 }
