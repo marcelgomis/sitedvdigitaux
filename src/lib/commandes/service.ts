@@ -62,7 +62,7 @@ export async function createOrder(
       price,
       file: { type: file.type, size: file.size },
     })),
-    payment,
+    payment: { provider: provider.name, ...payment },
   });
   return { ok: true, token, redirectUrl: payment.redirectUrl };
 }

@@ -4,7 +4,7 @@ import { defaultQuery, PAGE_SIZE, type ProductQuery } from "@/lib/data/query";
 
 /**
  * Règles que toute source de données doit respecter, avec les 20 produits de
- * démonstration. La version Supabase passera les mêmes tests en phase 3.
+ * démonstration. Les versions locale et Supabase passent les mêmes tests.
  */
 export function testCatalogue(name: string, catalogue: Catalogue) {
   const list = (query: Partial<ProductQuery> = {}) =>

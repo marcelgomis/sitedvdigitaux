@@ -1,17 +1,24 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { parseEnv } from "@/lib/env";
+import { getSupabaseConfig, parseEnv } from "@/lib/env";
 import { getPaymentProvider } from "@/lib/paiement";
+import { createServerClient } from "@/lib/supabase/clients";
 import { createMemoryStore } from "./memory-store";
 import { getOrderByToken } from "./service";
-import type { StoredOrder } from "./types";
+import { createSupabaseStore } from "./supabase-store";
+import type { OrderStore, StoredOrder } from "./types";
 
 const COOKIE = "commande";
 
 // Même raison que pour la simulation : une seule mémoire pour tout le serveur.
 const key = Symbol.for("boutique.commandes");
 const holder = globalThis as { [key]?: Map<string, StoredOrder> };
-export const orderStore = createMemoryStore((holder[key] ??= new Map()));
+const config = getSupabaseConfig();
+
+/** Commandes dans Supabase, ou en mémoire quand il n'est pas configuré. */
+export const orderStore: OrderStore = config
+  ? createSupabaseStore(createServerClient(config.url, config.secretKey))
+  : createMemoryStore((holder[key] ??= new Map()));
 
 /** Garde le jeton dans un cookie que JavaScript ne peut pas lire. */
 export async function rememberOrder(token: string) {

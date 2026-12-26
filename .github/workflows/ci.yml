@@ -35,7 +35,7 @@ jobs:
   e2e:
     name: build et bout en bout
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,6 +45,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Démarrer Supabase avec les migrations et les données de départ
+        run: npm run supabase -- start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor
+      - name: Lire les clés de cette base temporaire
+        run: |
+          npm run -s supabase -- status -o env | tr -d '"' | sed -n \
+            -e 's/^API_URL=/SUPABASE_URL=/p' \
+            -e 's/^PUBLISHABLE_KEY=/SUPABASE_PUBLISHABLE_KEY=/p' \
+            -e 's/^SECRET_KEY=/SUPABASE_SECRET_KEY=/p' >> "$GITHUB_ENV"
+      - name: Vérifier le code avec les types tirés de la vraie base
+        run: |
+          npm run -s supabase -- gen types --schema public > src/lib/supabase/types.ts
+          npm run typecheck
+      - run: npm run test:supabase
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

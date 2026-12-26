@@ -22,7 +22,7 @@ export type StoredOrder = {
   status: OrderStatus;
   total: number;
   items: OrderItem[];
-  payment: { providerRef: string; redirectUrl: string };
+  payment: { provider: string; providerRef: string; redirectUrl: string };
 };
 
 export type OrderStore = {

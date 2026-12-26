@@ -11,8 +11,8 @@ export type ProductPage = {
 
 /**
  * Contrat d'accès au catalogue. Les pages ne connaissent que lui :
- * la version locale sera remplacée par Supabase en phase 3, et les mêmes
- * tests (tests/unit/catalogue-contract.ts) vérifieront les deux.
+ * la version locale et la version Supabase passent les mêmes tests
+ * (tests/unit/catalogue-contract.ts).
  */
 export type Catalogue = {
   listProducts(query: ProductQuery): Promise<ProductPage>;

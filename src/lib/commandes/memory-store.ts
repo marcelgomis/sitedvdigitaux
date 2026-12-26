@@ -1,6 +1,6 @@
 import type { OrderStore, StoredOrder } from "./types";
 
-/** Commandes en mémoire, remplacées par Supabase en phase 3. */
+/** Commandes en mémoire, pour travailler et tester sans Supabase. */
 export function createMemoryStore(
   orders = new Map<string, StoredOrder>(),
 ): OrderStore {

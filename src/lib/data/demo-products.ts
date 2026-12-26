@@ -1,6 +1,6 @@
 import type { Product } from "./types";
 
-/* Produits fictifs, remplacés par Supabase en phase 3. */
+/* Produits fictifs. Après une modification, lancer npm run db:seed. */
 
 export const products: Product[] = [
   {

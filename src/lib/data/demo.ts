@@ -2,8 +2,9 @@ import { products } from "./demo-products";
 import type { Category, Order, Product, Review } from "./types";
 
 /*
- * Données fictives, uniquement pour construire l'interface.
- * Elles seront remplacées par Supabase en phase 3.
+ * Données fictives. Rayons et produits servent aussi de données de départ à la
+ * base de développement (supabase/seed.sql). Les exemples de commandes, d'avis
+ * et de ventes disparaîtront avec les vraies pages, en phases 4 et 5.
  */
 
 export const categories: Category[] = [

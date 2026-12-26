@@ -6,7 +6,7 @@ import { Checkout } from "@/components/panier/checkout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageTitle } from "@/components/ui/page-title";
 import { Panel } from "@/components/ui/panel";
-import { catalogue } from "@/lib/data";
+import { liveCatalogue } from "@/lib/data/source";
 
 export const metadata: Metadata = { title: "Paiement" };
 
@@ -30,7 +30,7 @@ async function RequestedCheckout({
   const { produit } = await searchParams;
   if (produit === undefined) return <Checkout />;
 
-  const product = await catalogue.getProduct(String(produit));
+  const product = await liveCatalogue.getProduct(String(produit));
   if (!product) {
     return (
       <EmptyState

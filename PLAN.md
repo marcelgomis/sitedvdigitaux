@@ -1,6 +1,6 @@
 # Plan d'implémentation : boutique de produits digitaux
 
-Version 1.3, 26 décembre 2026. Boutique nommée ZENTROsn, Next.js 16. Phases 0, 1 et 2 faites en local, reste l'envoi sur GitHub.
+Version 1.4, 26 décembre 2026. Boutique nommée ZENTROsn, Next.js 16. Phases 0, 1 et 2 faites. Phase 3 codée et testée en local, reste à la vérifier sur un vrai projet Supabase.
 
 ## 1. Ce qu'on construit
 
@@ -80,7 +80,7 @@ Tu crées ces comptes et saisis les clés secrètes toi-même. Je te donne à ch
 | Validation | Zod, partagée client et serveur | Une seule règle par donnée |
 | État client | Zustand avec persistance locale | Panier et favoris seulement |
 | E-mails | Resend + React Email | Reçu, lien d'accès, e-mails d'authentification |
-| Tests | Vitest, pgTAP, Playwright, axe | Voir section 11 |
+| Tests | Vitest, PGlite, Playwright, axe | Voir section 11 |
 | Erreurs | Sentry, données personnelles masquées | Savoir qu'un paiement échoue avant le client |
 
 **Principe central :** le navigateur ne décide jamais d'un prix, d'un paiement ou d'un droit d'accès. Il affiche et il demande, le serveur vérifie.
@@ -89,7 +89,7 @@ Tu crées ces comptes et saisis les clés secrètes toi-même. Je te donne à ch
 
 Node 26, npm et Git sont installés. Docker, GitHub CLI, Supabase CLI et Vercel CLI sont absents. Conséquences :
 
-- Supabase en local demande Docker. On travaille donc sur le **projet Supabase de dev** hébergé, et les tests de base de données tournent dans **GitHub Actions**, qui fournit Docker.
+- Supabase en local demande Docker. Les migrations et les règles d'accès se testent donc ici avec **PGlite**, un Postgres embarqué, et le Supabase complet dans **GitHub Actions**, qui fournit Docker. Le site utilise le **projet Supabase de dev** hébergé.
 - Les CLI s'utilisent avec `npx`, sans installation globale.
 - Node 26 est fixé dans le projet : c'est la version par défaut de Vercel et celle de ta machine.
 
@@ -211,6 +211,8 @@ Montants en **entiers FCFA** (pas de décimales). Clés `uuid`, dates en UTC.
 | `favorites` | Favoris des clients connectés | Fusionnés à la connexion |
 | `rate_limits` | Limitation des abus | Accès serveur uniquement |
 
+Chaque table est créée avec le code qui l'utilise. Phase 3 : `admins`, `categories`, `products`, `product_files`, `orders`, `order_items`, `payments`. Phase 4 : `profiles`, `favorites`, `rate_limits`. Phase 5 : `payment_events`, `entitlements`, `downloads`, `reviews`. Phase 6 : `product_images`.
+
 **Statuts d'une commande :** `en_attente` → `payee`, `echouee`, `expiree`, `a_verifier` (montant incohérent) ; puis `remboursee`. Un paiement confirmé après expiration est quand même livré.
 
 ### Règles d'accès (RLS), activées sur toutes les tables
@@ -290,7 +292,7 @@ Avant de coder la phase 5, on lit la documentation depuis ton compte PayDunya : 
 | Types, lint, build | Le code compile proprement | Chaque commit poussé |
 | Unitaires (Vitest) | Prix, remises, totaux, validation, états de commande | Chaque commit poussé |
 | Contrat | Données locales et Supabase renvoient la même chose | Dès la phase 3 |
-| Base (pgTAP) | Chaque règle RLS, avec visiteur, client A, client B et admin | Chaque pull request |
+| Base (PGlite) | Chaque règle RLS, avec visiteur, client A, client B et admin | Chaque commit poussé |
 | Paiement | Notification en double, simultanée, fausse, en retard, mauvais montant, prestataire en panne | Dès la phase 5 |
 | Bout en bout (Playwright) | Parcours complets, mobile 390 px et ordinateur | Chaque pull request |
 | Accessibilité (axe) | Pages principales | Chaque pull request |
@@ -306,7 +308,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 - [x] Projet Next.js, TypeScript strict, Tailwind, ESLint, Prettier
 - [x] Couleurs, rayons et police de la section 5
 - [x] Vitest, Playwright, GitHub Actions, `.env.example`, variables validées au démarrage
-- [ ] Dépôt GitHub privé, premier push
+- [x] Dépôt GitHub privé, premier push
 
 **Terminé quand :** le build et la CI sont verts, aucun secret dans Git.
 
@@ -327,7 +329,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 **Terminé quand :** un test bout en bout va du catalogue au téléchargement simulé, et aucun lien n'est mort.
 
 ### Phase 3 : base de données
-- [ ] Migrations, index, contraintes, règles RLS, espaces de stockage
+- [x] Migrations, index, contraintes, règles RLS, espaces de stockage
 - [ ] Version Supabase de `lib/data`, recherche en français tolérante aux accents
 - [ ] Types TypeScript générés, données de départ
 - [ ] Tests RLS et tests de contrat

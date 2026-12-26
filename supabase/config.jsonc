@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "zentrosn",
+  "api": {
+    "schemas": ["public"],
+    // Une table n'est joignable que si une migration lui donne ses droits.
+    "auto_expose_new_tables": false,
+  },
+  "db": {
+    "major_version": 17,
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] },
+  },
+}
