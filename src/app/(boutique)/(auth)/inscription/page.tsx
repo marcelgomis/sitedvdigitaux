@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { ActionForm } from "@/components/ui/action-form";
 import { AuthCard } from "@/components/ui/auth-card";
-import { Field } from "@/components/ui/field";
+import { signUp } from "@/lib/auth/actions";
 
 export const metadata: Metadata = { title: "Créer un compte" };
 
@@ -9,29 +10,33 @@ export default function SignupPage() {
     <AuthCard
       title="Créer un compte"
       description="Un compte est facultatif : il garde tous vos achats au même endroit."
-      submitLabel="Créer mon compte"
       footer={{
         text: "Déjà inscrit ?",
         href: "/connexion",
         label: "Se connecter",
       }}
     >
-      <Field label="Nom" name="name" autoComplete="name" required />
-      <Field
-        label="E-mail"
-        type="email"
-        name="email"
-        autoComplete="email"
-        required
-      />
-      <Field
-        label="Mot de passe"
-        type="password"
-        name="password"
-        autoComplete="new-password"
-        minLength={10}
-        hint="10 caractères au minimum."
-        required
+      <ActionForm
+        action={signUp}
+        once
+        submitLabel="Créer mon compte"
+        fields={[
+          {
+            label: "Nom",
+            name: "name",
+            autoComplete: "name",
+            maxLength: 80,
+            required: true,
+          },
+          {
+            label: "E-mail",
+            type: "email",
+            name: "email",
+            autoComplete: "email",
+            hint: "Vous recevrez un lien pour confirmer cette adresse et choisir votre mot de passe.",
+            required: true,
+          },
+        ]}
       />
     </AuthCard>
   );

@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { readMarker } from "@/lib/auth/marker";
+import { isProtected, loginPath, safeNext } from "@/lib/auth/paths";
+import { messages } from "@/lib/email/messages";
+import { linkSchema, passwordSchema } from "@/lib/validation/compte";
+
+describe("page ouverte après la connexion", () => {
+  it.each(["/compte", "/compte/achats", "/admin/produits?page=2"])(
+    "accepte %s",
+    (path) => expect(safeNext(path)).toBe(path),
+  );
+
+  it.each([
+    "https://pirate.example/compte",
+    "//pirate.example/compte",
+    "/\\pirate.example/compte",
+    "\t//pirate.example/compte",
+    "javascript:alert(1)",
+    "/compte/../../connexion",
+    "/comptes",
+    "/produits",
+    "",
+    undefined,
+    ["/admin", "/compte"],
+  ])("remplace %o par le compte", (value) => {
+    expect(safeNext(value)).toBe("/compte");
+  });
+
+  it("garde l'adresse demandée dans le lien de connexion", () => {
+    const url = new URL(loginPath("/admin/produits?page=2"), "http://x.test");
+    expect(url.pathname).toBe("/connexion");
+    expect(safeNext(url.searchParams.get("suite"))).toBe(
+      "/admin/produits?page=2",
+    );
+  });
+
+  it("reconnaît les pages réservées", () => {
+    expect(isProtected("/admin")).toBe(true);
+    expect(isProtected("/compte/achats")).toBe(true);
+    expect(isProtected("/administration")).toBe(false);
+  });
+});
+
+it("lit le repère de connexion parmi les autres cookies", () => {
+  expect(readMarker("a=1; connecte=0123456789abcdef; b=2")).toBe(
+    "0123456789abcdef",
+  );
+  expect(readMarker("deconnecte=0123456789abcdef")).toBeUndefined();
+  expect(readMarker("connecte=autre")).toBeUndefined();
+});
+
+describe("mot de passe", () => {
+  const check = (password: string, confirmation = password) =>
+    passwordSchema.safeParse({ password, confirmation }).success;
+
+  it("demande 10 caractères, 72 octets au plus, saisis deux fois", () => {
+    expect(check("a".repeat(9))).toBe(false);
+    expect(check("a".repeat(10))).toBe(true);
+    expect(check("a".repeat(72))).toBe(true);
+    expect(check("é".repeat(37))).toBe(false);
+    expect(check("a".repeat(10), "b".repeat(10))).toBe(false);
+  });
+});
+
+it("n'accepte que les liens de confirmation prévus", () => {
+  const token = "a".repeat(56);
+  expect(linkSchema.safeParse({ token, type: "signup" }).success).toBe(true);
+  expect(linkSchema.safeParse({ token, type: "magiclink" }).success).toBe(
+    false,
+  );
+  expect(linkSchema.safeParse({ token: ["a"], type: "signup" }).success).toBe(
+    false,
+  );
+});
+
+it("les e-mails contiennent le lien, protégé dans la version HTML", () => {
+  const link = "https://exemple.sn/auth/confirm?token=abc&type=signup";
+  for (const create of Object.values(messages)) {
+    const { subject, text, html } = create(link);
+    expect(subject).not.toBe("");
+    expect(text).toContain(link);
+    expect(html).toContain(`href="${link.replace("&", "&amp;")}"`);
+  }
+});

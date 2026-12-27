@@ -21,8 +21,8 @@ const items = [
 ];
 
 /**
- * ATTENTION : aucune protection pour l'instant, données fictives seulement.
- * Le contrôle d'accès administrateur est ajouté en phase 4.
+ * L'accès est vérifié dans chaque page avec AdminOnly : un cadre ne protège pas
+ * son contenu. Les données restent fictives jusqu'à la phase 5.
  */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (

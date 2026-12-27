@@ -6,6 +6,10 @@ const supabase = {
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
   SUPABASE_SECRET_KEY: "sb_secret_test",
 };
+const email = {
+  RESEND_API_KEY: "re_test",
+  EMAIL_FROM: "Boutique <bonjour@exemple.sn>",
+};
 const production = {
   VERCEL_ENV: "production",
   NEXT_PUBLIC_SITE_URL: "https://exemple.sn",
@@ -22,7 +26,9 @@ describe("parseEnv", () => {
 
   it("exige https en production", () => {
     expect(() => parseEnv({ VERCEL_ENV: "production" })).toThrow(/https/);
-    expect(() => parseEnv({ ...production, ...supabase })).not.toThrow();
+    expect(() =>
+      parseEnv({ ...production, ...supabase, ...email }),
+    ).not.toThrow();
   });
 
   it("refuse le faux paiement en production", () => {
@@ -42,6 +48,14 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...supabase, SUPABASE_SECRET_KEY: "" })).toThrow(
       /SUPABASE_SECRET_KEY/,
     );
+  });
+
+  it("exige l'envoi d'e-mails en production, au complet partout", () => {
+    expect(() => parseEnv({ ...production, ...supabase })).toThrow(
+      /RESEND_API_KEY/,
+    );
+    expect(() => parseEnv({ RESEND_API_KEY: "re_test" })).toThrow(/EMAIL_FROM/);
+    expect(() => parseEnv(email)).not.toThrow();
   });
 
   it("refuse deux clés Supabase inversées", () => {

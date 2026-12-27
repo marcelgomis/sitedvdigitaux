@@ -4,7 +4,7 @@ import type { Category, Order, Product, Review } from "./types";
 /*
  * Données fictives. Rayons et produits servent aussi de données de départ à la
  * base de développement (supabase/seed.sql). Les exemples de commandes, d'avis
- * et de ventes disparaîtront avec les vraies pages, en phases 4 et 5.
+ * et de ventes disparaîtront avec les vraies pages, en phase 5.
  */
 
 export const categories: Category[] = [
@@ -43,8 +43,6 @@ export const reviews: Review[] = [
 function pick(...slugs: string[]): Product[] {
   return products.filter((product) => slugs.includes(product.slug));
 }
-
-export const demoPurchases = pick("vendre-sur-whatsapp", "budget-de-commerce");
 
 export const demoOrders: Order[] = [
   {

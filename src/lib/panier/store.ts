@@ -10,13 +10,20 @@ const slugList = z
   .max(MAX_ITEMS)
   .catch([]);
 const savedState = z
-  .object({ cart: slugList, favorites: slugList })
-  .catch({ cart: [], favorites: [] });
+  .object({
+    cart: slugList,
+    favorites: slugList,
+    favoritesOwner: z.string().nullable().catch(null),
+  })
+  .catch({ cart: [], favorites: [], favoritesOwner: null });
 
 type ShopState = {
   /** Identifiants seulement : les prix sont toujours relus sur le serveur. */
   cart: string[];
   favorites: string[];
+  /** Compte auquel ces favoris appartiennent, ou null sur un appareil seul. */
+  favoritesOwner: string | null;
+  setFavorites: (favorites: string[], owner: string | null) => void;
   addToCart: (slug: string) => void;
   removeFromCart: (slugs: string[]) => void;
   toggleFavorite: (slug: string) => void;
@@ -30,6 +37,9 @@ export const useShop = create<ShopState>()(
     (set) => ({
       cart: [],
       favorites: [],
+      favoritesOwner: null,
+      setFavorites: (favorites, favoritesOwner) =>
+        set({ favorites: favorites.slice(0, MAX_ITEMS), favoritesOwner }),
       addToCart: (slug) => set(({ cart }) => ({ cart: add(cart, slug) })),
       removeFromCart: (slugs) =>
         set(({ cart }) => ({
@@ -44,7 +54,11 @@ export const useShop = create<ShopState>()(
     }),
     {
       name: STORAGE_KEY,
-      partialize: ({ cart, favorites }) => ({ cart, favorites }),
+      partialize: ({ cart, favorites, favoritesOwner }) => ({
+        cart,
+        favorites,
+        favoritesOwner,
+      }),
       // Le contenu du navigateur peut être ancien ou modifié : on le vérifie.
       merge: (saved, current) => ({ ...current, ...savedState.parse(saved) }),
     },

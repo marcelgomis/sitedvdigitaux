@@ -10,6 +10,8 @@ type Dependencies = {
   catalogue: Pick<Catalogue, "getProducts">;
   store: OrderStore;
   provider: PaymentProvider;
+  /** Client connecté, vérifié par l'appelant. */
+  userId?: string;
 };
 
 export type CreateOrderResult =
@@ -22,7 +24,7 @@ const hashToken = (token: string) =>
 /** Crée la commande et le paiement. Les prix viennent toujours du catalogue. */
 export async function createOrder(
   input: CheckoutInput,
-  { catalogue, store, provider }: Dependencies,
+  { catalogue, store, provider, userId }: Dependencies,
 ): Promise<CreateOrderResult> {
   const slugs = [...new Set(input.slugs)];
   const products = await catalogue.getProducts(slugs);
@@ -49,6 +51,7 @@ export async function createOrder(
     id: randomUUID(),
     reference,
     tokenHash: hashToken(token),
+    userId: userId ?? null,
     email: input.email,
     phone: input.phone,
     method: input.method,
@@ -74,7 +77,7 @@ export async function createOrder(
  */
 export async function getOrderByToken(
   token: string | undefined,
-  { store, provider }: Omit<Dependencies, "catalogue">,
+  { store, provider }: Pick<Dependencies, "store" | "provider">,
 ): Promise<StoredOrder | undefined> {
   if (!token) return undefined;
   const order = await store.findByTokenHash(hashToken(token));

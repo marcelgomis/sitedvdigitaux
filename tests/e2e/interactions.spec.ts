@@ -68,11 +68,22 @@ test("la galerie change de vue", async ({ page }) => {
   await expect(button).toHaveAttribute("aria-current", "true");
 });
 
-test("un mot de passe ne part jamais dans l'adresse", async ({ page }) => {
+test("un mot de passe ne part jamais dans l'adresse", async ({
+  page,
+  browser,
+}) => {
   await page.goto("/connexion");
   await page.getByLabel("E-mail").fill("test@example.com");
   await page.getByLabel("Mot de passe").fill("mot-de-passe-test");
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByText(/Rien n’a été envoyé/)).toBeVisible();
+  // La ligne vide est l'annonceur de navigation de Next.js.
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible();
   expect(page.url()).not.toContain("mot-de-passe-test");
+
+  // Même chose si le formulaire part avant le chargement de JavaScript.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await context.newPage();
+  const response = await plain.request.get(page.url());
+  expect(await response.text()).toMatch(/<form[^>]*method="POST"/i);
+  await context.close();
 });

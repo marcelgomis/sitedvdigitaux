@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { DemoBanner } from "@/components/mise-en-page/demo-banner";
+import { FavoritesSync } from "@/components/produit/favorites-sync";
 import { TabBar, TabBarView } from "@/components/mise-en-page/nav-links";
 import { SiteFooter } from "@/components/mise-en-page/site-footer";
 import { SiteHeader } from "@/components/mise-en-page/site-header";
@@ -19,6 +20,9 @@ export default function BoutiqueLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
+      <Suspense>
+        <FavoritesSync />
+      </Suspense>
       <Suspense fallback={<TabBarView />}>
         <TabBar />
       </Suspense>

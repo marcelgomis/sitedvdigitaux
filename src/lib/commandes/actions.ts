@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { getUser } from "@/lib/auth/session";
 import { liveCatalogue } from "@/lib/data/source";
 import { getPaymentProvider } from "@/lib/paiement";
 import { checkoutSchema } from "@/lib/validation/commande";
@@ -58,6 +59,7 @@ export async function startCheckout(
       catalogue: liveCatalogue,
       store: orderStore,
       provider,
+      userId: (await getUser())?.id,
     });
     if (!result.ok) return { values, message: messages[result.reason] };
     await rememberOrder(result.token);

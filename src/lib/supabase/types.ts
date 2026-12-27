@@ -70,6 +70,19 @@ type PaymentRow = {
   redirect_url: string;
 };
 
+type ProfileRow = {
+  created_at: string;
+  name: string;
+  phone: string;
+  user_id: string;
+};
+
+type FavoriteRow = {
+  created_at: string;
+  product_id: string;
+  user_id: string;
+};
+
 export type Json =
   | string
   | number
@@ -81,6 +94,26 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      profiles: {
+        Row: ProfileRow;
+        Insert: Partial<ProfileRow>;
+        Update: Partial<ProfileRow>;
+        Relationships: [];
+      };
+      favorites: {
+        Row: FavoriteRow;
+        Insert: Partial<FavoriteRow>;
+        Update: Partial<FavoriteRow>;
+        Relationships: [
+          {
+            foreignKeyName: "favorites_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       categories: {
         Row: CategoryRow;
         Insert: Partial<CategoryRow>;
@@ -145,6 +178,12 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      claim_orders: { Args: never; Returns: number };
+      hit_rate_limit: {
+        Args: { limit_key: string; max_hits: number; window_seconds: number };
+        Returns: boolean;
+      };
+      is_admin: { Args: never; Returns: boolean };
       create_order: { Args: { new_order: Json }; Returns: undefined };
       search_products: {
         Args: {

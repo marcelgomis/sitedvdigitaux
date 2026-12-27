@@ -1,23 +1,19 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button } from "./button";
-import { DemoForm } from "./demo-form";
 import { PageTitle } from "./page-title";
 import { Card, Panel } from "./panel";
 
 type AuthCardProps = {
   title: string;
   description?: string;
-  submitLabel: string;
   children: ReactNode;
   footer?: { text: string; href: string; label: string };
 };
 
-/** Cadre commun des pages de connexion. Branché à Supabase en phase 4. */
+/** Cadre commun des pages de connexion. */
 export function AuthCard({
   title,
   description,
-  submitLabel,
   children,
   footer,
 }: AuthCardProps) {
@@ -25,16 +21,7 @@ export function AuthCard({
     <Panel>
       <div className="mx-auto max-w-md space-y-6 py-4 sm:py-8">
         <PageTitle title={title} description={description} />
-        <Card>
-          <DemoForm notice="Démonstration : les comptes seront actifs après la phase 4. Rien n’a été envoyé.">
-            <div className="space-y-4">
-              {children}
-              <Button type="submit" className="w-full">
-                {submitLabel}
-              </Button>
-            </div>
-          </DemoForm>
-        </Card>
+        <Card>{children}</Card>
         {footer && (
           <p className="text-center">
             {footer.text}{" "}

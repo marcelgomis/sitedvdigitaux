@@ -58,6 +58,11 @@ jobs:
           npm run -s supabase -- gen types --schema public > src/lib/supabase/types.ts
           npm run typecheck
       - run: npm run test:supabase
+      - name: Créer l'administrateur de test
+        run: |
+          node tests/e2e/creer-admin.mjs >> "$GITHUB_ENV"
+          npm run -s supabase -- db query \
+            "insert into public.admins (user_id) select id from auth.users where email = 'e2e-admin@example.com'"
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

@@ -2,11 +2,16 @@ import { OrderList } from "@/components/admin/order-list";
 import { SalesBars } from "@/components/admin/sales-bars";
 import { PageTitle } from "@/components/ui/page-title";
 import { Card } from "@/components/ui/panel";
+import { AdminOnly } from "@/lib/auth/gates";
 import { demoOrders, demoSales, sumPrices } from "@/lib/data/demo";
 import { products } from "@/lib/data/demo-products";
 import { formatFcfa } from "@/lib/prix";
 
 export default function DashboardPage() {
+  return <AdminOnly path="/admin">{renderDashboard}</AdminOnly>;
+}
+
+function renderDashboard() {
   const paid = demoOrders.filter(({ status }) => status === "payee");
   const revenue = paid.reduce(
     (total, order) => total + sumPrices(order.products),

@@ -8,6 +8,7 @@ function newOrder(): StoredOrder {
     id,
     reference: `CMD-TEST-${randomBytes(4).toString("hex").toUpperCase()}`,
     tokenHash: createHash("sha256").update(id).digest("hex"),
+    userId: null,
     email: "test@example.com",
     phone: "+221770000000",
     method: "orange-money",
