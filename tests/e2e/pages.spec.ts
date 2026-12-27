@@ -1,5 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import {
+  canUseAccounts,
+  createAccount,
+  removeAccounts,
+  signIn,
+} from "./comptes";
 
 const paths = [
   "/",
@@ -19,14 +25,7 @@ const paths = [
   "/inscription",
   "/mot-de-passe-oublie",
   "/nouveau-mot-de-passe",
-  "/compte",
-  "/compte/achats",
-  "/compte/parametres",
-  "/admin",
-  "/admin/produits",
-  "/admin/produits/nouveau",
-  "/admin/commandes",
-  "/admin/avis",
+  "/auth/confirm",
 ];
 
 const widths = [360, 390, 768, 1280];
@@ -44,25 +43,77 @@ function collectErrors(page: Page) {
   return errors;
 }
 
+/** Vérifie une page : titre, accessibilité, aucune erreur. */
+async function checkPage(page: Page, path: string) {
+  const errors = collectErrors(page);
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  // Le nom du site apparaît une seule fois dans le titre.
+  expect((await page.title()).split("ZENTROsn")).toHaveLength(2);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.map(({ id, nodes }) => ({
+      id,
+      targets: nodes.map(({ target }) => target.join(" ")),
+    })),
+  ).toEqual([]);
+
+  expect(errors).toEqual([]);
+}
+
 for (const path of paths) {
   test(`${path} s'affiche bien et reste accessible`, async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    // Le nom du site apparaît une seule fois dans le titre.
-    expect((await page.title()).split("ZENTROsn")).toHaveLength(2);
-
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(
-      violations.map(({ id, nodes }) => ({
-        id,
-        targets: nodes.map(({ target }) => target.join(" ")),
-      })),
-    ).toEqual([]);
-
-    expect(errors).toEqual([]);
+    await checkPage(page, path);
   });
 }
+
+const accountPaths = ["/compte", "/compte/achats", "/compte/parametres"];
+const adminPaths = [
+  "/admin",
+  "/admin/produits",
+  "/admin/produits/nouveau",
+  "/admin/commandes",
+  "/admin/avis",
+];
+
+async function checkPrivatePages(page: Page, privatePaths: string[]) {
+  for (const path of privatePaths) {
+    await checkPage(page, path);
+    expect(new URL(page.url()).pathname).toBe(path);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 844 });
+      const actual = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      );
+      expect(actual, `${path} à ${width} px`).toBeLessThanOrEqual(width);
+    }
+  }
+}
+
+test("les pages du compte s'affichent bien", async ({ page }) => {
+  test.skip(!canUseAccounts, "Supabase n'est pas configuré");
+  const account = await createAccount();
+  try {
+    await signIn(page, account);
+    await checkPrivatePages(page, accountPaths);
+  } finally {
+    await removeAccounts(account);
+  }
+});
+
+test("les pages d'administration s'affichent bien pour un admin", async ({
+  page,
+}) => {
+  const { E2E_ADMIN_EMAIL: email, E2E_ADMIN_PASSWORD: password } = process.env;
+  test.skip(!email || !password, "aucun administrateur de test");
+  await signIn(page, { email: email!, password: password! });
+  await page.getByRole("link", { name: "Administration" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Tableau de bord" }),
+  ).toBeVisible();
+  await checkPrivatePages(page, adminPaths);
+});
 
 // On compare à la largeur demandée : window.innerWidth s'étire avec la page.
 for (const width of widths) {

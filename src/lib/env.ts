@@ -12,6 +12,10 @@ const schema = z
     NODE_ENV: z.string().optional(),
     /** « simulation » : faux paiement, pour le développement et les tests. */
     PAYMENT_PROVIDER: z.enum(["simulation"]).optional(),
+    /** E-mails. Sans clé, ils sont écrits dans le dossier .emails, en local. */
+    RESEND_API_KEY: z.string().startsWith("re_").optional(),
+    /** Expéditeur, par exemple « ZENTROsn <bonjour@votre-domaine.sn> ». */
+    EMAIL_FROM: z.string().includes("@").optional(),
     SUPABASE_URL: z.url().optional(),
     /** Droits d'un visiteur. */
     SUPABASE_PUBLISHABLE_KEY: z
@@ -39,6 +43,22 @@ const schema = z
       message: "le faux paiement est interdit en production",
     },
   )
+  .superRefine((env, context) => {
+    if (!env.RESEND_API_KEY !== !env.EMAIL_FROM) {
+      context.addIssue({
+        code: "custom",
+        path: [env.RESEND_API_KEY ? "EMAIL_FROM" : "RESEND_API_KEY"],
+        message: "manque : la clé Resend et l'expéditeur vont ensemble",
+      });
+    }
+    if (env.VERCEL_ENV === "production" && !env.RESEND_API_KEY) {
+      context.addIssue({
+        code: "custom",
+        path: ["RESEND_API_KEY"],
+        message: "obligatoire en production",
+      });
+    }
+  })
   .superRefine((env, context) => {
     const missing = supabaseKeys.filter((key) => !env[key]);
     const isUnused = missing.length === supabaseKeys.length;

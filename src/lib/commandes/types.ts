@@ -15,6 +15,8 @@ export type StoredOrder = {
   reference: string;
   /** Empreinte du jeton d'accès. Le jeton lui-même n'est jamais conservé. */
   tokenHash: string;
+  /** Client connecté au moment de l'achat, ou null pour un achat sans compte. */
+  userId: string | null;
   email: string;
   phone: string;
   method: PaymentMethod;

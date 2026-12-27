@@ -3,12 +3,17 @@ import { Rating } from "@/components/produit/rating";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/page-title";
 import { Card } from "@/components/ui/panel";
+import { AdminOnly } from "@/lib/auth/gates";
 import { reviews } from "@/lib/data/demo";
 import { formatDate } from "@/lib/date";
 
 export const metadata: Metadata = { title: "Avis" };
 
 export default function AdminReviewsPage() {
+  return <AdminOnly path="/admin/avis">{renderAdminReviews}</AdminOnly>;
+}
+
+function renderAdminReviews() {
   return (
     <>
       <PageTitle

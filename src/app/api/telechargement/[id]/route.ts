@@ -1,5 +1,7 @@
+import { getUser } from "@/lib/auth/session";
 import { getCurrentOrder } from "@/lib/commandes";
 import { findDownload } from "@/lib/commandes/service";
+import { findMyDownload } from "@/lib/compte";
 
 /**
  * Téléchargement simulé : un petit fichier texte remplace le vrai fichier.
@@ -9,7 +11,13 @@ export async function GET(
   _request: Request,
   { params }: RouteContext<"/api/telechargement/[id]">,
 ) {
-  const item = findDownload(await getCurrentOrder(), (await params).id);
+  const { id } = await params;
+  // Dernière commande de cet appareil, sinon achats du compte connecté.
+  let item = findDownload(await getCurrentOrder(), id);
+  if (!item) {
+    const user = await getUser();
+    item = user && (await findMyDownload(user, id));
+  }
   // Même réponse que l'article n'existe pas ou qu'il ne soit pas payé.
   if (!item) return new Response("Fichier introuvable", { status: 404 });
 

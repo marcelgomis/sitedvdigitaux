@@ -6,6 +6,11 @@
     // Une table n'est joignable que si une migration lui donne ses droits.
     "auto_expose_new_tables": false,
   },
+  // Base locale et CI : tous les tests se connectent depuis la même adresse.
+  // Ne pas envoyer ces limites à un projet en ligne avec « config push ».
+  "auth": {
+    "rate_limit": { "sign_in_sign_ups": 1000, "token_verifications": 1000 },
+  },
   "db": {
     "major_version": 17,
     "seed": { "enabled": true, "sql_paths": ["./seed.sql"] },

@@ -1,22 +1,26 @@
 import { z } from "zod";
 import { MAX_ITEMS } from "@/lib/panier/limits";
 
+export const emailField = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, "Cette adresse est trop longue.")
+  .pipe(z.email("Indiquez une adresse e-mail valide."));
+
+export const phoneField = z
+  .string()
+  .transform((value) => value.replace(/[\s.()-]/g, ""))
+  .pipe(
+    z
+      .string()
+      .regex(/^\+?\d{8,15}$/, "Indiquez un numéro de téléphone valide."),
+  );
+
 /** Règles communes au formulaire de paiement et au serveur. */
 export const checkoutSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .max(254, "Cette adresse est trop longue.")
-    .pipe(z.email("Indiquez une adresse e-mail valide.")),
-  phone: z
-    .string()
-    .transform((value) => value.replace(/[\s.()-]/g, ""))
-    .pipe(
-      z
-        .string()
-        .regex(/^\+?\d{8,15}$/, "Indiquez un numéro de téléphone valide."),
-    ),
+  email: emailField,
+  phone: phoneField,
   method: z.enum(["wave", "orange-money", "carte"], {
     error: "Choisissez un moyen de paiement.",
   }),

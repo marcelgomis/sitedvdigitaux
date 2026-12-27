@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// Les tests de compte créent et suppriment leurs clients avec ces clés.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const isCI = Boolean(process.env.CI);
 const port = 3100;
@@ -30,7 +34,13 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --port ${port}`,
     url: `http://localhost:${port}`,
-    env: { PAYMENT_PROVIDER: "simulation" },
+    env: {
+      NEXT_PUBLIC_SITE_URL: `http://localhost:${port}`,
+      PAYMENT_PROVIDER: "simulation",
+      // Vides : aucun vrai e-mail ne part, ils sont écrits dans .emails.
+      RESEND_API_KEY: "",
+      EMAIL_FROM: "",
+    },
     reuseExistingServer: false,
   },
 });

@@ -6,6 +6,13 @@ export type Client = SupabaseClient<Database>;
 
 const TIMEOUT = 10_000;
 
+/** Une base muette ne doit pas bloquer la page indéfiniment. */
+export const fetchWithTimeout: typeof fetch = (input, init) =>
+  fetch(input, {
+    ...init,
+    signal: init?.signal ?? AbortSignal.timeout(TIMEOUT),
+  });
+
 /**
  * Client pour le serveur, sans session. La clé décide des droits :
  * - publique : seulement ce qu'un visiteur peut voir ;
@@ -18,14 +25,7 @@ export function createServerClient(url: string, key: string): Client {
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
-    global: {
-      // Une base muette ne doit pas bloquer la page indéfiniment.
-      fetch: (input, init) =>
-        fetch(input, {
-          ...init,
-          signal: init?.signal ?? AbortSignal.timeout(TIMEOUT),
-        }),
-    },
+    global: { fetch: fetchWithTimeout },
   });
 }
 

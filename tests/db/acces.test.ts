@@ -45,7 +45,7 @@ const create = "select public.create_order($1::jsonb)";
 beforeAll(async () => {
   database = await createDatabase();
   const { db } = database;
-  await db.query("insert into auth.users values ($1), ($2), ($3)", [
+  await db.query("insert into auth.users (id) values ($1), ($2), ($3)", [
     clientA,
     clientB,
     admin,

@@ -1,6 +1,6 @@
 # Plan d'implémentation : boutique de produits digitaux
 
-Version 1.4, 26 décembre 2026. Boutique nommée ZENTROsn, Next.js 16. Phases 0, 1 et 2 faites. Phase 3 codée et testée en local, reste à la vérifier sur un vrai projet Supabase.
+Version 1.5, 27 décembre 2026. Boutique nommée ZENTROsn, Next.js 16. Phases 0 à 3 faites. Prochaine étape : phase 4, authentification.
 
 ## 1. Ce qu'on construit
 
@@ -79,7 +79,7 @@ Tu crées ces comptes et saisis les clés secrètes toi-même. Je te donne à ch
 | Base, auth, fichiers | Supabase (Postgres, Auth, Storage) | Ta demande |
 | Validation | Zod, partagée client et serveur | Une seule règle par donnée |
 | État client | Zustand avec persistance locale | Panier et favoris seulement |
-| E-mails | Resend + React Email | Reçu, lien d'accès, e-mails d'authentification |
+| E-mails | Resend, modèles en HTML simple | Reçu, lien d'accès, e-mails d'authentification |
 | Tests | Vitest, PGlite, Playwright, axe | Voir section 11 |
 | Erreurs | Sentry, données personnelles masquées | Savoir qu'un paiement échoue avant le client |
 
@@ -272,11 +272,12 @@ Avant de coder la phase 5, on lit la documentation depuis ton compte PayDunya : 
 |---|---|
 | Prix modifié dans le navigateur | Prix relu en base, montant vérifié après paiement |
 | Accès aux données d'un autre client | RLS sur toutes les tables, plus vérification dans chaque action serveur |
-| Protection limitée au middleware | `proxy.ts` ne sert qu'à rafraîchir la session et rediriger ; **chaque page et chaque action revérifie** avec `getClaims()`, jamais `getSession()` |
+| Protection limitée au middleware | `proxy.ts` ne sert qu'à rafraîchir la session et rediriger ; **chaque page et chaque action revérifie** avec `getUser()`, jamais `getSession()` |
 | Client qui se déclare admin | Table `admins` séparée, vérifiée côté serveur et par RLS |
 | Fuite de la clé secrète Supabase | Module `server-only`, recherche de secrets en CI, clés différentes en dev et en prod |
 | Session servie à un autre client par le cache | Aucune page personnalisée en cache ; le catalogue public ne lit pas les cookies |
-| Attaque de mots de passe, spam de commandes | Limitation par IP et par e-mail, CAPTCHA sur l'inscription |
+| Attaque de mots de passe, spam de commandes | Limitation par IP et par e-mail ; CAPTCHA à décider en phase 7, selon les abus possibles |
+| Compte préparé avec l'e-mail d'un autre | Le mot de passe se choisit après avoir ouvert le lien reçu par e-mail |
 | Découverte des e-mails inscrits | Mêmes réponses que le compte existe ou non |
 | Redirection piégée après connexion | Seuls les chemins internes sont acceptés |
 | Fichier dangereux envoyé par l'admin | Types et tailles autorisés, pas de SVG |
@@ -330,17 +331,18 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 3 : base de données
 - [x] Migrations, index, contraintes, règles RLS, espaces de stockage
-- [ ] Version Supabase de `lib/data`, recherche en français tolérante aux accents
-- [ ] Types TypeScript générés, données de départ
-- [ ] Tests RLS et tests de contrat
+- [x] Version Supabase de `lib/data`, recherche en français tolérante aux accents
+- [x] Données de départ, types TypeScript écrits à la main et comparés à la vraie base dans la CI
+- [x] Tests RLS et tests de contrat
 
 **Terminé quand :** le site fonctionne à l'identique sur Supabase, et un visiteur ne peut lire ni commande ni fichier.
 
 ### Phase 4 : authentification
-- [ ] Inscription, confirmation, connexion, déconnexion, mot de passe oublié
-- [ ] E-mails envoyés par Resend, en français
-- [ ] `proxy.ts` et vérification dans chaque page protégée
-- [ ] Rôle admin, fusion des favoris, rattachement des achats invités **après confirmation de l'e-mail**
+- [x] Inscription, confirmation, connexion, déconnexion, mot de passe oublié
+- [x] E-mails en français, prêts pour Resend
+- [ ] Envoi réel avec Resend : attend le nom de domaine
+- [x] `proxy.ts` et vérification dans chaque page protégée
+- [x] Rôle admin, fusion des favoris, rattachement des achats invités **après confirmation de l'e-mail**
 
 **Terminé quand :** les tests prouvent que client A ne voit rien de client B, et qu'un client n'entre pas dans l'admin.
 
@@ -370,6 +372,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 8 : mise en production
 - [ ] Supabase prod, migrations, variables Vercel, domaine, SPF/DKIM/DMARC
+- [ ] Limites de connexion de Supabase : elles comptent l'adresse du serveur, pas celle du client ; à vérifier et ajuster
 - [ ] Clés de paiement réelles, saisies par toi
 - [ ] Alertes d'erreurs et de paiements `a_verifier`
 - [ ] **Un achat réel à petit montant, effectué par toi**, puis remboursé

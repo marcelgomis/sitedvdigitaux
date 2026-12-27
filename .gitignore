@@ -47,3 +47,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# e-mails de développement, avec des liens de connexion
+/.emails/

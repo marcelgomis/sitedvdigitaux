@@ -30,9 +30,28 @@ Sans les trois valeurs `SUPABASE_*`, le site utilise des produits de démonstrat
 4. Remplir `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` et `SUPABASE_SECRET_KEY` dans `.env.local`
 5. `npm run test:supabase` vérifie que tout répond comme prévu
 
+La base de développement actuelle a été créée depuis l'éditeur SQL, sans la CLI. Avant le prochain `db push`, faire les étapes 1 et 2, puis déclarer une seule fois les migrations déjà en place :
+
+`npm run supabase -- migration repair --remote --status applied 20261226180000 20261226180100 20261226180200 20261227120000`
+
 Ne jamais utiliser `--include-seed` sur la base de production : ces produits sont fictifs.
 
 Après une modification des tables, ajouter un fichier dans `supabase/migrations`, refaire l'étape 3, puis lancer `npm run db:types`.
+
+## Comptes et administration
+
+Les comptes demandent Supabase. À l'inscription, le client reçoit un lien, puis choisit son mot de passe.
+
+Sans clé Resend, aucun e-mail ne part : chaque message est écrit dans le dossier `.emails`, ignoré par Git. Pour de vrais envois, remplir `RESEND_API_KEY` et `EMAIL_FROM` ; Resend demande un nom de domaine vérifié pour écrire à des clients.
+
+Pour devenir administrateur, créer d'abord un compte sur le site, puis exécuter dans l'éditeur SQL de Supabase :
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where email = 'votre-adresse';
+```
+
+Les tests navigateur de l'administration utilisent `E2E_ADMIN_EMAIL` et `E2E_ADMIN_PASSWORD`, créés par `tests/e2e/creer-admin.mjs`. Ce compte ne doit jamais exister en production.
 
 ## Vérifier
 
