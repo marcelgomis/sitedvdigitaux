@@ -5,7 +5,7 @@ import type { ProductQuery } from "./query";
 import { liveCatalogue } from "./source";
 import type { Product } from "./types";
 
-/** À invalider quand l'administration modifiera un produit (phase 5). */
+/** Invalidé quand l'administration change un produit ou publie un avis. */
 export const CATALOGUE_TAG = "catalogue";
 
 /** Une modification faite dans Supabase apparaît au bout d'environ une minute. */
@@ -38,6 +38,12 @@ async function listRelated(product: Product, limit: number) {
   return liveCatalogue.listRelated(product, limit);
 }
 
+async function listReviews(slug: string) {
+  "use cache";
+  cacheCatalogue();
+  return liveCatalogue.listReviews(slug);
+}
+
 async function listCategories() {
   "use cache";
   cacheCatalogue();
@@ -56,6 +62,7 @@ export const catalogue: Omit<Catalogue, "getProducts"> = {
   getProduct,
   listProductSlugs,
   listRelated,
+  listReviews,
   listCategories,
   getCategory,
 };

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/button";
-import { DemoForm } from "@/components/ui/demo-form";
-import { Field } from "@/components/ui/field";
+import { Suspense } from "react";
+import { ActionForm } from "@/components/ui/action-form";
 import { PageTitle } from "@/components/ui/page-title";
 import { Card, Panel } from "@/components/ui/panel";
+import { requestAccessLinks } from "@/lib/commandes/actions";
 
 export const metadata: Metadata = { title: "Suivi de commande" };
 
-export default function TrackingPage() {
+export default function TrackingPage({ searchParams }: PageProps<"/suivi">) {
   return (
     <Panel>
       <div className="mx-auto max-w-lg space-y-6 py-4">
@@ -15,23 +15,40 @@ export default function TrackingPage() {
           title="Retrouver une commande"
           description="Indiquez l’e-mail utilisé lors de l’achat. Si une commande existe, vous recevrez un nouveau lien d’accès."
         />
+        <Suspense>
+          <ExpiredNotice searchParams={searchParams} />
+        </Suspense>
         <Card>
-          <DemoForm notice="Démonstration : aucun e-mail n’est envoyé pour le moment.">
-            <div className="space-y-4">
-              <Field
-                label="E-mail"
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-              />
-              <Button type="submit" className="w-full">
-                Recevoir le lien
-              </Button>
-            </div>
-          </DemoForm>
+          <ActionForm
+            action={requestAccessLinks}
+            fields={[
+              {
+                name: "email",
+                label: "E-mail",
+                type: "email",
+                autoComplete: "email",
+                required: true,
+              },
+            ]}
+            submitLabel="Recevoir le lien"
+            once
+          />
         </Card>
       </div>
     </Panel>
+  );
+}
+
+async function ExpiredNotice({
+  searchParams,
+}: Pick<PageProps<"/suivi">, "searchParams">) {
+  if ((await searchParams).lien !== "expire") return null;
+  return (
+    <p
+      role="status"
+      className="rounded-2xl bg-amber-100 p-4 font-medium text-amber-900"
+    >
+      Ce lien n’est plus valable. Demandez-en un nouveau ci-dessous.
+    </p>
   );
 }

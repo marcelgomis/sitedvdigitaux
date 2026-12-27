@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 import { parseEnv } from "./src/lib/env";
 
-parseEnv(process.env);
+const { SUPABASE_URL } = parseEnv(process.env);
+const isLocalSupabase =
+  SUPABASE_URL !== undefined &&
+  ["127.0.0.1", "localhost"].includes(new URL(SUPABASE_URL).hostname);
 
 const securityHeaders = [
   {
@@ -25,6 +28,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    // Seules les couvertures publiques de notre base sont acceptées.
+    remotePatterns: SUPABASE_URL
+      ? [new URL("/storage/v1/object/public/couvertures/**", SUPABASE_URL)]
+      : [],
+    dangerouslyAllowLocalIP: isLocalSupabase,
+  },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   turbopack: {
     rules: {

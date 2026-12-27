@@ -20,6 +20,14 @@ La simulation est active avec `npm run dev`. Avec `npm start`, elle demande `PAY
 
 Sans Supabase configuré, les commandes sont gardées en mémoire et disparaissent quand le serveur redémarre.
 
+## Paiement PayDunya
+
+Avec `PAYMENT_PROVIDER=paydunya`, le site utilise PayDunya. Les clés se trouvent dans le compte PayDunya Business, menu « Intégrez notre API ». Commencer par les clés de test et `PAYDUNYA_MODE=test` : aucun argent ne circule.
+
+- PayDunya prévient le site à l'adresse `/api/paiement/notification`. Il faut donc une adresse publique, pas `localhost`. Le retour du client suffit pour essayer en local.
+- `/api/taches/rapprochement` rattrape les paiements dont la notification s'est perdue et les reçus non envoyés. Vercel l'appelle chaque jour avec `CRON_SECRET`.
+- Un remboursement se fait chez PayDunya, puis se note dans l'administration, ce qui ferme l'accès aux fichiers.
+
 ## Base de données
 
 Sans les trois valeurs `SUPABASE_*`, le site utilise des produits de démonstration. Pour relier un projet Supabase **de développement** :
@@ -32,7 +40,7 @@ Sans les trois valeurs `SUPABASE_*`, le site utilise des produits de démonstrat
 
 La base de développement actuelle a été créée depuis l'éditeur SQL, sans la CLI. Avant le prochain `db push`, faire les étapes 1 et 2, puis déclarer une seule fois les migrations déjà en place :
 
-`npm run supabase -- migration repair --remote --status applied 20261226180000 20261226180100 20261226180200 20261227120000`
+`npm run supabase -- migration repair --remote --status applied 20261226180000 20261226180100 20261226180200 20261227120000 20261228100000`
 
 Ne jamais utiliser `--include-seed` sur la base de production : ces produits sont fictifs.
 
@@ -52,6 +60,8 @@ select id from auth.users where email = 'votre-adresse';
 ```
 
 Les tests navigateur de l'administration utilisent `E2E_ADMIN_EMAIL` et `E2E_ADMIN_PASSWORD`, créés par `tests/e2e/creer-admin.mjs`. Ce compte ne doit jamais exister en production.
+
+Les fichiers envoyés vont directement du navigateur à Supabase. L'offre gratuite limite chaque fichier à 50 Mo.
 
 ## Vérifier
 

@@ -1,12 +1,17 @@
 import { getUser } from "@/lib/auth/session";
 import { getCurrentOrder } from "@/lib/commandes";
+import { deliver } from "@/lib/commandes/livraison";
 import { findDownload } from "@/lib/commandes/service";
 import { findMyDownload } from "@/lib/compte";
+import { getPaymentProvider } from "@/lib/paiement";
 
-/**
- * Téléchargement simulé : un petit fichier texte remplace le vrai fichier.
- * En phase 5, cette route redirigera vers une adresse signée de courte durée.
- */
+const headers = {
+  "Content-Type": "text/plain; charset=utf-8",
+  "Cache-Control": "private, no-store",
+};
+const answer = (text: string, status: number) =>
+  new Response(text, { status, headers });
+
 export async function GET(
   _request: Request,
   { params }: RouteContext<"/api/telechargement/[id]">,
@@ -19,16 +24,43 @@ export async function GET(
     item = user && (await findMyDownload(user, id));
   }
   // Même réponse que l'article n'existe pas ou qu'il ne soit pas payé.
-  if (!item) return new Response("Fichier introuvable", { status: 404 });
+  if (!item) return answer("Fichier introuvable", 404);
 
-  return new Response(
-    `Fichier de démonstration\n\n${item.title}\n\nLe vrai fichier sera livré ici une fois la boutique ouverte.\n`,
-    {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${item.slug}.txt"`,
-        "Cache-Control": "private, no-store",
-      },
-    },
-  );
+  const delivery = await deliver(item);
+  switch (delivery.result) {
+    case "ok":
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: delivery.url,
+          "Cache-Control": "private, no-store",
+        },
+      });
+    case "introuvable":
+      return answer("Fichier introuvable", 404);
+    case "quota":
+      return answer(
+        "Ce fichier a été téléchargé trop de fois aujourd’hui. Réessayez demain.",
+        429,
+      );
+    case "sans-fichier":
+      // Les produits fictifs n'ont pas de fichier : un texte le remplace, mais
+      // seulement quand le paiement est lui aussi simulé.
+      if (getPaymentProvider()?.name === "simulation") {
+        return new Response(
+          `Fichier de démonstration\n\n${item.title}\n\nCe produit fictif n’a pas de vrai fichier.\n`,
+          {
+            headers: {
+              ...headers,
+              "Content-Disposition": `attachment; filename="${item.slug}.txt"`,
+            },
+          },
+        );
+      }
+      console.error(`Produit vendu sans fichier : ${item.slug}`);
+      return answer(
+        "Ce fichier n’est pas encore disponible. Votre achat est bien enregistré : réessayez plus tard.",
+        503,
+      );
+  }
 }

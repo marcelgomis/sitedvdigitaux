@@ -75,7 +75,8 @@ it("n'accepte que les liens de confirmation prévus", () => {
 
 it("les e-mails contiennent le lien, protégé dans la version HTML", () => {
   const link = "https://exemple.sn/auth/confirm?token=abc&type=signup";
-  for (const create of Object.values(messages)) {
+  const { confirmation, compteExistant, motDePasse } = messages;
+  for (const create of [confirmation, compteExistant, motDePasse]) {
     const { subject, text, html } = create(link);
     expect(subject).not.toBe("");
     expect(text).toContain(link);

@@ -2,7 +2,7 @@
 
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { type ComponentProps, useActionState } from "react";
-import type { FormState } from "@/lib/auth/actions";
+import type { FormState } from "@/lib/formulaire";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { Field } from "./field";
@@ -17,6 +17,8 @@ type FieldConfig = { name: string } & Pick<
   | "minLength"
   | "maxLength"
   | "defaultValue"
+  | "rows"
+  | "options"
 >;
 
 type ActionFormProps = {
@@ -26,6 +28,8 @@ type ActionFormProps = {
   hidden?: Record<string, string>;
   submitLabel: string;
   variant?: ComponentProps<typeof Button>["variant"];
+  /** Case à cocher avant une action difficile à annuler. */
+  confirm?: string;
   /** Remplace le formulaire par le message de réussite. */
   once?: boolean;
 };
@@ -40,6 +44,7 @@ export function ActionForm({
   submitLabel,
   variant,
   once,
+  confirm,
 }: ActionFormProps) {
   const [state, submit, pending] = useActionState(action, initialState);
   const message = pending ? undefined : (state.error ?? state.success);
@@ -62,6 +67,17 @@ export function ActionForm({
             />
           ))}
         </>
+      )}
+      {confirm && !isDone && (
+        <label className="flex gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="confirmation"
+            required
+            className="size-5 shrink-0 accent-brand"
+          />
+          {confirm}
+        </label>
       )}
       <div role={state.error ? "alert" : "status"}>
         {message && (

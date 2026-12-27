@@ -41,6 +41,30 @@ describe("parseEnv", () => {
     ).toThrow(/PAYMENT_PROVIDER/);
   });
 
+  it("refuse PayDunya incomplet, ou en mode test en production", () => {
+    const paydunya = {
+      PAYMENT_PROVIDER: "paydunya",
+      PAYDUNYA_MODE: "live",
+      PAYDUNYA_MASTER_KEY: "m",
+      PAYDUNYA_PRIVATE_KEY: "live_private_x",
+      PAYDUNYA_TOKEN: "t",
+      CRON_SECRET: "s".repeat(32),
+    };
+    const base = { ...production, ...supabase, ...email, ...paydunya };
+    expect(() => parseEnv(base)).not.toThrow();
+    expect(() => parseEnv({ ...base, CRON_SECRET: "" })).toThrow(/CRON_SECRET/);
+    expect(() => parseEnv({ ...base, PAYDUNYA_MASTER_KEY: "" })).toThrow(
+      /PAYDUNYA_MASTER_KEY/,
+    );
+    expect(() =>
+      parseEnv({
+        ...base,
+        PAYDUNYA_MODE: "test",
+        PAYDUNYA_PRIVATE_KEY: "test_private_x",
+      }),
+    ).toThrow(/interdit en production/);
+  });
+
   it("exige Supabase en production, au complet partout ailleurs", () => {
     expect(() => parseEnv(production)).toThrow(/SUPABASE_URL/);
     expect(getSupabaseConfig({})).toBeUndefined();

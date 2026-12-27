@@ -1,4 +1,5 @@
 import { Play } from "lucide-react";
+import Image from "next/image";
 import type { CoverTheme, Product } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
 import { formats } from "./formats";
@@ -16,16 +17,42 @@ const themes: Record<
 };
 
 /**
- * Couverture provisoire dessinée en CSS, en attendant les vraies images.
+ * Image envoyée par l'administration ou, à défaut, couverture dessinée en CSS.
  * Décorative : le titre du produit est toujours écrit à côté.
  */
 export function ProductCover({
   product,
   className,
+  sizes = "(min-width: 1024px) 25vw, 50vw",
+  priority = false,
 }: {
   product: Product;
   className?: string;
+  /** Largeur affichée, pour ne pas charger une image trop grande. */
+  sizes?: string;
+  priority?: boolean;
 }) {
+  if (product.cover.image) {
+    return (
+      <div
+        aria-hidden
+        className={cn(
+          "relative aspect-square overflow-hidden rounded-media bg-canvas",
+          className,
+        )}
+      >
+        <Image
+          src={product.cover.image}
+          alt=""
+          fill
+          sizes={sizes}
+          preload={priority}
+          className="object-cover"
+        />
+      </div>
+    );
+  }
+
   const { ground, face, ink } = themes[product.cover.theme];
   const Icon = formats[product.format].icon;
   const shape = { background: face, color: ink };

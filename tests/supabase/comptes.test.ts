@@ -73,7 +73,7 @@ describe("achats", () => {
     expect(await listMyOrders(b)).toEqual([]);
     expect(await findMyDownload(a, order.item)).toBeUndefined();
 
-    await store.settle(order.id, "payee");
+    await store.settle(order.id, "payee", "retour");
     expect(await findMyDownload(a, order.item)).toMatchObject({
       slug: "budget-de-commerce",
     });

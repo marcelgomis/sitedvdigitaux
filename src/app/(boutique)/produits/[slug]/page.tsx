@@ -9,8 +9,7 @@ import { PurchaseCard, StickyBuyBar } from "@/components/produit/purchase-card";
 import { Rating } from "@/components/produit/rating";
 import { Card, Panel } from "@/components/ui/panel";
 import { catalogue } from "@/lib/data";
-import { reviews } from "@/lib/data/demo";
-import type { Product } from "@/lib/data/types";
+import type { Product, Review } from "@/lib/data/types";
 import { formatDate } from "@/lib/date";
 
 export async function generateStaticParams() {
@@ -30,7 +29,10 @@ export default async function ProductPage({
   const product = await catalogue.getProduct((await params).slug);
   if (!product) notFound();
 
-  const related = await catalogue.listRelated(product, 4);
+  const [related, reviews] = await Promise.all([
+    catalogue.listRelated(product, 4),
+    catalogue.listReviews(product.slug),
+  ]);
 
   return (
     <Panel className="space-y-8">
@@ -53,17 +55,27 @@ export default async function ProductPage({
                     <ProductCover
                       product={product}
                       className="aspect-auto h-full"
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      priority
                     />
                   ),
                 },
-                {
-                  label: "Sommaire",
-                  content: <OutlineSlide product={product} />,
-                },
-                {
-                  label: "Extrait",
-                  content: <ExcerptSlide product={product} />,
-                },
+                ...(product.outline.length > 0
+                  ? [
+                      {
+                        label: "Sommaire",
+                        content: <OutlineSlide product={product} />,
+                      },
+                    ]
+                  : []),
+                ...(product.excerpt
+                  ? [
+                      {
+                        label: "Extrait",
+                        content: <ExcerptSlide product={product} />,
+                      },
+                    ]
+                  : []),
               ]}
             />
           </div>
@@ -72,7 +84,7 @@ export default async function ProductPage({
               <PurchaseCard product={product} />
             </div>
           </div>
-          <ProductDetails product={product} />
+          <ProductDetails product={product} reviews={reviews} />
         </div>
       </div>
 
@@ -116,7 +128,13 @@ function ExcerptSlide({ product }: { product: Product }) {
   );
 }
 
-function ProductDetails({ product }: { product: Product }) {
+function ProductDetails({
+  product,
+  reviews,
+}: {
+  product: Product;
+  reviews: Review[];
+}) {
   const facts = [
     { label: "Fichier", value: product.file.type },
     { label: "Taille", value: product.file.size },
@@ -133,17 +151,19 @@ function ProductDetails({ product }: { product: Product }) {
           </p>
         ))}
       </section>
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">Ce que vous allez trouver</h2>
-        <ul className="space-y-2">
-          {product.highlights.map((text) => (
-            <li key={text} className="flex gap-3">
-              <Check aria-hidden className="size-5 shrink-0 text-digital" />
-              {text}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {product.highlights.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Ce que vous allez trouver</h2>
+          <ul className="space-y-2">
+            {product.highlights.map((text) => (
+              <li key={text} className="flex gap-3">
+                <Check aria-hidden className="size-5 shrink-0 text-digital" />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="space-y-3">
         <h2 className="text-xl font-bold">Informations</h2>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -157,16 +177,18 @@ function ProductDetails({ product }: { product: Product }) {
       </section>
       <section id="avis" className="scroll-mt-36 space-y-3">
         <h2 className="text-xl font-bold">Avis</h2>
-        {product.rating ? (
+        {reviews.length > 0 ? (
           <ul className="space-y-3">
             {reviews.map((review) => (
-              <li key={review.author}>
+              <li key={review.createdAt + review.author}>
                 <Card className="space-y-2">
                   <div className="flex flex-wrap justify-between gap-2">
                     <p className="font-semibold">{review.author}</p>
                     <Rating average={review.rating} />
                   </div>
-                  <p>{review.text}</p>
+                  <p className="wrap-break-word whitespace-pre-line">
+                    {review.text}
+                  </p>
                   <p className="text-sm text-ink-muted">
                     {formatDate(review.createdAt)}
                   </p>

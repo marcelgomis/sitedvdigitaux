@@ -12,6 +12,10 @@ const limits = {
   connexion: { ip: [30, 15 * MINUTE], email: [10, 15 * MINUTE] },
   email: { ip: [10, HOUR], email: [3, HOUR] },
   lien: { ip: [30, HOUR] },
+  suivi: { ip: [10, HOUR], email: [3, HOUR] },
+  // Chaque commande crée une facture chez le prestataire.
+  // Limite haute : en mobile, beaucoup de clients partagent une adresse.
+  commande: { ip: [300, HOUR] },
 } as const;
 
 /** Compte un essai. Faux : il y en a eu trop, il faut refuser. */
@@ -20,7 +24,8 @@ export async function allowAttempt(
   email?: string,
 ): Promise<boolean> {
   const config = getSupabaseConfig();
-  if (!config) return false;
+  // Données locales : rien à protéger, et aucun e-mail ne part.
+  if (!config) return true;
   const { url, secretKey } = config;
   const client = createServerClient(url, secretKey);
   // Vercel remplace cet en-tête : un visiteur ne peut pas le falsifier.

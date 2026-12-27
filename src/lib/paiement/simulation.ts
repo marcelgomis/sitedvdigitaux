@@ -37,6 +37,9 @@ export const simulation: PaymentProvider = {
     const { status, amount, currency, orderReference } = payment;
     return { status, amount, currency, orderReference };
   },
+
+  // La simulation n'envoie pas de notification.
+  readNotification: () => undefined,
 };
 
 export function getSimulatedPayment(ref: string): SimulatedPayment | undefined {

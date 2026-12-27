@@ -1,7 +1,15 @@
-export type ProductFormat = "ebook" | "formation" | "modele";
+export const productFormats = ["ebook", "formation", "modele"] as const;
+export type ProductFormat = (typeof productFormats)[number];
 
-export type CoverTheme =
-  "foret" | "nuit" | "brique" | "ocean" | "prune" | "citron";
+export const coverThemes = [
+  "foret",
+  "nuit",
+  "brique",
+  "ocean",
+  "prune",
+  "citron",
+] as const;
+export type CoverTheme = (typeof coverThemes)[number];
 
 export type Category = {
   slug: string;
@@ -26,20 +34,19 @@ export type Product = {
   highlights: string[];
   outline: string[];
   excerpt: string;
-  cover: { theme: CoverTheme; title: string };
+  /** Sans image, la couverture est dessinée avec le thème et le titre court. */
+  cover: { theme: CoverTheme; title: string; image?: string };
 };
 
-export type OrderStatus =
-  "en_attente" | "payee" | "a_verifier" | "echouee" | "expiree" | "remboursee";
-
-export type Order = {
-  reference: string;
-  email: string;
-  createdAt: string;
-  status: OrderStatus;
-  method: string;
-  products: Product[];
-};
+export const orderStatuses = [
+  "en_attente",
+  "payee",
+  "a_verifier",
+  "echouee",
+  "expiree",
+  "remboursee",
+] as const;
+export type OrderStatus = (typeof orderStatuses)[number];
 
 export type Review = {
   author: string;

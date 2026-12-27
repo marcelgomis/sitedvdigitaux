@@ -182,11 +182,8 @@ describe("le serveur, avec la clé secrète", () => {
   const place = (change?: object) =>
     server(create, [JSON.stringify(newOrder(id, change))]);
 
-  it("crée une commande et change seulement son état", async () => {
+  it("crée une commande mais ne la modifie pas directement", async () => {
     await expect(place()).resolves.toBeDefined();
-    expect(
-      await server("update public.orders set status = 'payee' returning id"),
-    ).toHaveLength(2);
     await expect(server("update public.orders set total = 1")).rejects.toThrow(
       denied,
     );

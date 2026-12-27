@@ -143,10 +143,10 @@ test("un client n'entre pas dans l'administration", async ({ page }) => {
     0,
   );
   for (const [path, secret] of [
-    ["/admin", "CMD-1042"],
-    ["/admin/commandes", "CMD-1042"],
-    ["/admin/avis", "Client de démonstration A"],
-    ["/admin/produits/nouveau", "Enregistrer le produit"],
+    ["/admin", "Ventes par produit"],
+    ["/admin/commandes", "Référence ou e-mail"],
+    ["/admin/avis", "Avis à modérer"],
+    ["/admin/produits/nouveau", "Il reste invisible"],
   ]) {
     await page.goto(path);
     await expect(page.getByText("Cette page n’existe pas")).toBeVisible();

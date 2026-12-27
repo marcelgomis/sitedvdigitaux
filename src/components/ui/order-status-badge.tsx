@@ -45,6 +45,8 @@ const statuses: Record<
   },
 };
 
+export const statusLabel = (status: OrderStatus) => statuses[status].label;
+
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const { label, icon: Icon, className } = statuses[status];
   return (

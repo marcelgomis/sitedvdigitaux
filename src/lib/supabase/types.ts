@@ -6,6 +6,7 @@
 type ProductRow = {
   category_id: string;
   compare_at: number | null;
+  cover_path: string | null;
   cover_theme: Database["public"]["Enums"]["cover_theme"];
   cover_title: string;
   created_at: string;
@@ -40,8 +41,12 @@ type OrderRow = {
   created_at: string;
   email: string;
   id: string;
+  last_checked_at: string | null;
   method: Database["public"]["Enums"]["payment_method"];
+  paid_at: string | null;
   phone: string;
+  receipt_claimed_at: string | null;
+  receipt_sent_at: string | null;
   reference: string;
   status: Database["public"]["Enums"]["order_status"];
   token_hash: string;
@@ -68,6 +73,47 @@ type PaymentRow = {
   provider: string;
   provider_ref: string;
   redirect_url: string;
+};
+
+type ProductFileRow = {
+  created_at: string;
+  id: string;
+  mime_type: string;
+  product_id: string;
+  size_bytes: number;
+  storage_path: string;
+  version: number;
+};
+
+type PaymentEventRow = {
+  actor: string | null;
+  created_at: string;
+  details: Json;
+  from_status: Database["public"]["Enums"]["order_status"];
+  id: string;
+  order_id: string;
+  source: string;
+  to_status: Database["public"]["Enums"]["order_status"];
+};
+
+type AccessLinkRow = {
+  created_at: string;
+  expires_at: string;
+  order_id: string;
+  token_hash: string;
+};
+
+type DownloadRow = { created_at: string; id: string; order_item_id: string };
+
+type ReviewRow = {
+  author: string;
+  created_at: string;
+  id: string;
+  product_id: string;
+  rating: number;
+  status: Database["public"]["Enums"]["review_status"];
+  text: string;
+  user_id: string;
 };
 
 type ProfileRow = {
@@ -134,6 +180,81 @@ export type Database = {
           },
         ];
       };
+      product_files: {
+        Row: ProductFileRow;
+        Insert: Partial<ProductFileRow> &
+          Pick<
+            ProductFileRow,
+            "product_id" | "storage_path" | "mime_type" | "size_bytes"
+          >;
+        Update: Partial<ProductFileRow>;
+        Relationships: [
+          {
+            foreignKeyName: "product_files_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payment_events: {
+        Row: PaymentEventRow;
+        Insert: Partial<PaymentEventRow>;
+        Update: Partial<PaymentEventRow>;
+        Relationships: [
+          {
+            foreignKeyName: "payment_events_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      access_links: {
+        Row: AccessLinkRow;
+        Insert: Partial<AccessLinkRow> &
+          Pick<AccessLinkRow, "token_hash" | "order_id" | "expires_at">;
+        Update: Partial<AccessLinkRow>;
+        Relationships: [
+          {
+            foreignKeyName: "access_links_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      downloads: {
+        Row: DownloadRow;
+        Insert: Partial<DownloadRow>;
+        Update: Partial<DownloadRow>;
+        Relationships: [
+          {
+            foreignKeyName: "downloads_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: false;
+            referencedRelation: "order_items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reviews: {
+        Row: ReviewRow;
+        Insert: Partial<ReviewRow>;
+        Update: Partial<ReviewRow>;
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       orders: {
         Row: OrderRow;
         Insert: Partial<OrderRow>;
@@ -178,6 +299,38 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      admin_update_order: {
+        Args: {
+          new_status: Database["public"]["Enums"]["order_status"];
+          target_id: string;
+        };
+        Returns: boolean;
+      };
+      claim_receipt: { Args: { target_id: string }; Returns: boolean };
+      dashboard: { Args: { days?: number }; Returns: Json };
+      my_reviews: {
+        Args: never;
+        Returns: {
+          product_slug: string;
+          rating: number;
+          status: Database["public"]["Enums"]["review_status"];
+          text: string;
+        }[];
+      };
+      register_download: { Args: { target_item: string }; Returns: Json };
+      settle_order: {
+        Args: {
+          event_details?: Json;
+          event_source: string;
+          new_status: Database["public"]["Enums"]["order_status"];
+          target_id: string;
+        };
+        Returns: boolean;
+      };
+      submit_review: {
+        Args: { new_rating: number; new_text: string; product_slug: string };
+        Returns: boolean;
+      };
       claim_orders: { Args: never; Returns: number };
       hit_rate_limit: {
         Args: { limit_key: string; max_hits: number; window_seconds: number };
@@ -213,6 +366,7 @@ export type Database = {
         | "remboursee";
       payment_method: "wave" | "orange-money" | "carte";
       product_format: "ebook" | "formation" | "modele";
+      review_status: "en_attente" | "publie" | "refuse";
       product_status: "brouillon" | "publie" | "archive";
     };
     CompositeTypes: Record<never, never>;

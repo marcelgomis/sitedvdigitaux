@@ -1,7 +1,7 @@
 import { discountPercent } from "@/lib/prix";
 import type { Catalogue } from "./catalogue";
 import { PAGE_SIZE, type Sort } from "./query";
-import type { Category, Product } from "./types";
+import type { Category, Product, Review } from "./types";
 
 const formatWords = {
   ebook: "e-book ebook livre",
@@ -37,6 +37,7 @@ const comparators: Record<Sort, (a: Product, b: Product) => number> = {
 export function createLocalCatalogue(
   products: Product[],
   categories: Category[],
+  reviews: Review[] = [],
 ): Catalogue {
   const categoryName = new Map(categories.map((c) => [c.slug, c.name]));
 
@@ -106,6 +107,11 @@ export function createLocalCatalogue(
             bySlug(a, b),
         )
         .slice(0, limit);
+    },
+
+    async listReviews(slug) {
+      const product = products.find((item) => item.slug === slug);
+      return product?.rating ? reviews : [];
     },
 
     async listCategories() {
