@@ -80,6 +80,7 @@ export function testCatalogue(name: string, catalogue: Catalogue) {
         "vendre-sur-whatsapp",
       ]);
       expect(await catalogue.getProduct("inconnu")).toBeUndefined();
+      expect(await catalogue.listReviews("inconnu")).toEqual([]);
     });
 
     it("propose d'abord des produits du même rayon", async () => {

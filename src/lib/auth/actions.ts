@@ -4,10 +4,17 @@ import { randomBytes } from "node:crypto";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { z } from "zod";
+import type { z } from "zod";
 import { sendEmail } from "@/lib/email";
 import { messages } from "@/lib/email/messages";
 import { getSupabaseConfig, parseEnv } from "@/lib/env";
+import {
+  type FormState,
+  invalid,
+  text,
+  TOO_MANY,
+  UNAVAILABLE,
+} from "@/lib/formulaire";
 import { allowAttempt } from "@/lib/securite/limites";
 import { type Client, createServerClient } from "@/lib/supabase/clients";
 import {
@@ -27,31 +34,10 @@ import {
   setMarker,
 } from "./session";
 
-export type FormState = {
-  error?: string;
-  /** Message de réussite. */
-  success?: string;
-  fieldErrors?: Record<string, string[] | undefined>;
-  /** Saisie rendue au formulaire. Jamais un mot de passe. */
-  values?: Record<string, string>;
-};
-
-const UNAVAILABLE =
-  "Le service est indisponible pour le moment. Réessayez dans quelques minutes.";
 const NO_ACCOUNTS =
   "Les comptes ne sont pas disponibles sur cette version du site.";
-const TOO_MANY = "Trop d’essais. Attendez un peu avant de recommencer.";
 const EXPIRED =
   "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau avec « Mot de passe oublié ».";
-
-const invalid = (error: z.ZodError, values?: FormState["values"]) => ({
-  values,
-  error: "Vérifiez les champs signalés.",
-  fieldErrors: z.flattenError(error).fieldErrors as FormState["fieldErrors"],
-});
-
-const text = (formData: FormData, name: string) =>
-  String(formData.get(name) ?? "");
 
 /** Journalise la cause et n'affiche au visiteur qu'un message général. */
 function unavailable(error: unknown, values?: FormState["values"]): FormState {

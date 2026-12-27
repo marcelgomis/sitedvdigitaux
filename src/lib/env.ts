@@ -6,12 +6,28 @@ const supabaseKeys = [
   "SUPABASE_SECRET_KEY",
 ] as const;
 
+const paydunyaKeys = [
+  "PAYDUNYA_MODE",
+  "PAYDUNYA_MASTER_KEY",
+  "PAYDUNYA_PRIVATE_KEY",
+  "PAYDUNYA_TOKEN",
+] as const;
+
 const schema = z
   .object({
     NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
     NODE_ENV: z.string().optional(),
     /** « simulation » : faux paiement, pour le développement et les tests. */
-    PAYMENT_PROVIDER: z.enum(["simulation"]).optional(),
+    PAYMENT_PROVIDER: z.enum(["simulation", "paydunya"]).optional(),
+    /** « test » : environnement de test PayDunya, sans argent réel. */
+    PAYDUNYA_MODE: z.enum(["test", "live"]).optional(),
+    PAYDUNYA_MASTER_KEY: z.string().optional(),
+    PAYDUNYA_PRIVATE_KEY: z.string().optional(),
+    PAYDUNYA_TOKEN: z.string().optional(),
+    /** Protège la tâche de rapprochement des paiements. */
+    CRON_SECRET: z.string().min(32, "au moins 32 caractères").optional(),
+    /** Reçoit les alertes : paiement dont le montant ne correspond pas. */
+    ALERT_EMAIL: z.email().optional(),
     /** E-mails. Sans clé, ils sont écrits dans le dossier .emails, en local. */
     RESEND_API_KEY: z.string().startsWith("re_").optional(),
     /** Expéditeur, par exemple « ZENTROsn <bonjour@votre-domaine.sn> ». */
@@ -58,6 +74,23 @@ const schema = z
         message: "obligatoire en production",
       });
     }
+  })
+  .superRefine((env, context) => {
+    if (env.PAYMENT_PROVIDER !== "paydunya") return;
+    const refuse = (path: string, message: string) =>
+      context.addIssue({ code: "custom", path: [path], message });
+    for (const key of paydunyaKeys) {
+      if (!env[key]) refuse(key, "manque : obligatoire avec PayDunya");
+    }
+    const isTestKey = env.PAYDUNYA_PRIVATE_KEY?.startsWith("test_");
+    if (isTestKey !== undefined && isTestKey !== (env.PAYDUNYA_MODE === "test"))
+      refuse("PAYDUNYA_PRIVATE_KEY", "ne correspond pas à PAYDUNYA_MODE");
+    if (env.VERCEL_ENV !== "production") return;
+    // En mode test, n'importe qui obtiendrait les fichiers sans payer.
+    if (env.PAYDUNYA_MODE === "test") {
+      refuse("PAYDUNYA_MODE", "le mode test est interdit en production");
+    }
+    if (!env.CRON_SECRET) refuse("CRON_SECRET", "obligatoire en production");
   })
   .superRefine((env, context) => {
     const missing = supabaseKeys.filter((key) => !env[key]);

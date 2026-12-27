@@ -1,117 +1,183 @@
-import { useId } from "react";
+"use client";
+
+import { CircleCheck, TriangleAlert } from "lucide-react";
+import { type ComponentProps, useActionState } from "react";
 import { formats } from "@/components/produit/formats";
 import { Button } from "@/components/ui/button";
-import { DemoForm } from "@/components/ui/demo-form";
-import { controlClass, Field } from "@/components/ui/field";
+import { Field, type FieldOption } from "@/components/ui/field";
 import { Card } from "@/components/ui/panel";
-import { cn } from "@/lib/cn";
-import type { Category } from "@/lib/data/types";
+import { saveProduct } from "@/lib/admin/actions";
+import type { CoverTheme } from "@/lib/data/types";
+import type { FormState } from "@/lib/formulaire";
 
-export function ProductForm({ categories }: { categories: Category[] }) {
-  const id = useId();
-  return (
-    <DemoForm notice="Démonstration : le produit n’a pas été enregistré.">
-      <div className="space-y-6">
-        <Card className="space-y-4">
-          <h2 className="text-xl font-bold">Présentation</h2>
-          <Field label="Titre" name="title" required />
-          <div className="space-y-1.5">
-            <label htmlFor={`${id}-description`} className="block font-medium">
-              Description
-            </label>
-            <textarea
-              id={`${id}-description`}
-              name="description"
-              rows={5}
-              className={cn(controlClass, "py-3")}
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField
-              label="Format"
-              name="format"
-              options={Object.entries(formats).map(([value, { label }]) => ({
-                value,
-                label,
-              }))}
-            />
-            <SelectField
-              label="Rayon"
-              name="category"
-              options={categories.map(({ slug, name }) => ({
-                value: slug,
-                label: name,
-              }))}
-            />
-          </div>
-        </Card>
-        <Card className="space-y-4">
-          <h2 className="text-xl font-bold">Prix</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="Prix en FCFA"
-              name="price"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              step={1}
-              required
-            />
-            <Field
-              label="Ancien prix en FCFA"
-              name="compareAt"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              step={1}
-              hint="Seulement si le produit a vraiment été vendu à ce prix."
-            />
-          </div>
-        </Card>
-        <Card className="space-y-4">
-          <h2 className="text-xl font-bold">Fichiers</h2>
-          <Field
-            label="Image de couverture"
-            name="cover"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="[&_input]:py-2.5"
-            hint="Carrée. Laissez le haut libre : le bouton favori s’y affiche."
-          />
-          <Field
-            label="Fichier vendu"
-            name="file"
-            type="file"
-            className="[&_input]:py-2.5"
-            hint="Il restera privé, seuls les acheteurs y auront accès."
-          />
-        </Card>
-        <Button type="submit">Enregistrer le produit</Button>
-      </div>
-    </DemoForm>
-  );
-}
-
-type SelectFieldProps = {
-  label: string;
-  name: string;
-  options: { value: string; label: string }[];
+const themeLabels: Record<CoverTheme, string> = {
+  foret: "Forêt",
+  nuit: "Nuit",
+  brique: "Brique",
+  ocean: "Océan",
+  prune: "Prune",
+  citron: "Citron",
 };
 
-function SelectField({ label, name, options }: SelectFieldProps) {
-  const id = useId();
+const toOptions = (labels: Record<string, string>): FieldOption[] =>
+  Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+type ProductFormProps = {
+  categories: { id: string; name: string }[];
+  /** Valeurs d'un produit existant, avec son identifiant. */
+  initial?: Record<string, string>;
+};
+
+const initialState: FormState = {};
+
+export function ProductForm({ categories, initial = {} }: ProductFormProps) {
+  const [state, submit, pending] = useActionState(saveProduct, initialState);
+  const values = state.values ?? initial;
+  const message = pending ? undefined : (state.error ?? state.success);
+
+  const field = (
+    name: string,
+    props: Omit<ComponentProps<typeof Field>, "name">,
+  ) => (
+    <Field
+      name={name}
+      defaultValue={values[name]}
+      error={state.fieldErrors?.[name]?.[0]}
+      {...props}
+    />
+  );
+
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block font-medium">
-        {label}
-      </label>
-      <select id={id} name={name} className={cn(controlClass, "h-12")}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <form action={submit} className="space-y-6">
+      {initial.id && <input type="hidden" name="id" value={initial.id} />}
+      <Card className="space-y-4">
+        <h2 className="text-xl font-bold">Présentation</h2>
+        {field("title", {
+          label: "Titre",
+          required: true,
+          maxLength: 120,
+          hint: initial.id
+            ? "L’adresse de la page ne change pas avec le titre."
+            : "Il sert aussi à créer l’adresse de la page.",
+        })}
+        {field("summary", {
+          label: "Résumé",
+          required: true,
+          maxLength: 200,
+          hint: "Une phrase, affichée dans les résultats de recherche.",
+        })}
+        {field("description", {
+          label: "Description",
+          required: true,
+          rows: 6,
+          maxLength: 5000,
+          hint: "Laissez une ligne vide entre deux paragraphes.",
+        })}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("format", {
+            label: "Format",
+            options: Object.entries(formats).map(([value, { label }]) => ({
+              value,
+              label,
+            })),
+          })}
+          {field("category", {
+            label: "Rayon",
+            options: categories.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            })),
+          })}
+        </div>
+      </Card>
+      <Card className="space-y-4">
+        <h2 className="text-xl font-bold">Prix</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("price", {
+            label: "Prix en FCFA",
+            type: "number",
+            inputMode: "numeric",
+            min: 1,
+            step: 1,
+            required: true,
+          })}
+          {field("compareAt", {
+            label: "Ancien prix en FCFA",
+            type: "number",
+            inputMode: "numeric",
+            min: 1,
+            step: 1,
+            hint: "Seulement si le produit a vraiment été vendu à ce prix.",
+          })}
+        </div>
+      </Card>
+      <Card className="space-y-4">
+        <h2 className="text-xl font-bold">Contenu</h2>
+        {field("fileContent", {
+          label: "Ce que contient le fichier",
+          required: true,
+          maxLength: 60,
+          placeholder: "48 pages",
+        })}
+        {field("highlights", {
+          label: "Points forts",
+          rows: 4,
+          hint: "Un par ligne.",
+        })}
+        {field("outline", {
+          label: "Sommaire",
+          rows: 5,
+          hint: "Un chapitre par ligne. Facultatif.",
+        })}
+        {field("excerpt", {
+          label: "Extrait",
+          rows: 3,
+          maxLength: 400,
+          hint: "Facultatif.",
+        })}
+      </Card>
+      <Card className="space-y-4">
+        <h2 className="text-xl font-bold">Couverture dessinée</h2>
+        <p className="text-sm text-ink-muted">
+          Elle s’affiche tant que vous n’avez pas envoyé d’image.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("coverTitle", {
+            label: "Titre court",
+            required: true,
+            maxLength: 40,
+          })}
+          {field("coverTheme", {
+            label: "Couleurs",
+            options: toOptions(themeLabels),
+          })}
+        </div>
+      </Card>
+      <div role={state.error ? "alert" : "status"}>
+        {message && (
+          <p
+            className={
+              state.error
+                ? "flex gap-2 rounded-2xl bg-rose-100 p-4 font-medium text-rose-900"
+                : "flex gap-2 rounded-2xl bg-emerald-100 p-4 font-medium text-emerald-900"
+            }
+          >
+            {state.error ? (
+              <TriangleAlert aria-hidden className="size-5 shrink-0" />
+            ) : (
+              <CircleCheck aria-hidden className="size-5 shrink-0" />
+            )}
+            {message}
+          </p>
+        )}
+      </div>
+      <Button type="submit" disabled={pending}>
+        {pending
+          ? "Un instant…"
+          : initial.id
+            ? "Enregistrer les changements"
+            : "Créer le brouillon"}
+      </Button>
+    </form>
   );
 }

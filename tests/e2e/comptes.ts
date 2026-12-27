@@ -72,3 +72,34 @@ export async function waitForLink(email: string, count = 1): Promise<string> {
   const last = (await readEmails(email)).at(-1)!;
   return last.match(/http\S+\/auth\/confirm\S+/)![0];
 }
+
+/** Lien du reçu, ou d'une demande faite sur la page de suivi. */
+export async function waitForAccessLink(
+  email: string,
+  count = 1,
+): Promise<string> {
+  await expect
+    .poll(async () => (await readEmails(email)).length)
+    .toBeGreaterThanOrEqual(count);
+  const last = (await readEmails(email)).at(-1)!;
+  return last.match(/http\S+\/commande\/acces\/\S+/)![0];
+}
+
+/**
+ * Retire de la vente le produit d'un test, même s'il a échoué. Il ne peut pas
+ * être supprimé : une commande y fait référence.
+ */
+export async function archiveProduct(slug: string, account: Account) {
+  const client = createClient(
+    SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const session = await client.auth.signInWithPassword(account);
+  if (session.error) throw session.error;
+  const { error } = await client
+    .from("products")
+    .update({ status: "archive" })
+    .eq("slug", slug);
+  if (error) throw error;
+}

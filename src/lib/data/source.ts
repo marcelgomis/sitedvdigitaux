@@ -2,7 +2,7 @@ import "server-only";
 import { getSupabaseConfig } from "@/lib/env";
 import { createServerClient } from "@/lib/supabase/clients";
 import type { Catalogue } from "./catalogue";
-import { categories } from "./demo";
+import { categories, reviews } from "./demo";
 import { products } from "./demo-products";
 import { createLocalCatalogue } from "./local-catalogue";
 import { createSupabaseCatalogue } from "./supabase-catalogue";
@@ -17,4 +17,4 @@ export const liveCatalogue: Catalogue = config
   ? createSupabaseCatalogue(
       createServerClient(config.url, config.publishableKey),
     )
-  : createLocalCatalogue(products, categories);
+  : createLocalCatalogue(products, categories, reviews);

@@ -1,14 +1,15 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { newEmail, waitForAccessLink } from "./comptes";
 
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 }
 
-async function pay(page: Page, choice: string) {
-  await page.getByLabel("E-mail").fill("client@example.com");
+async function pay(page: Page, choice: string, email = "client@example.com") {
+  await page.getByLabel("E-mail").fill(email);
   await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
   await page.getByRole("button", { name: /^Payer/ }).click();
   await expect(page).toHaveURL(/\/paiement-simule\//);
@@ -71,6 +72,50 @@ test("un fichier payé reste fermé aux autres visiteurs", async ({
   const { origin } = new URL(page.url());
   expect((await stranger.request.get(origin + href)).status()).toBe(404);
   await stranger.close();
+});
+
+test("le reçu et la page de suivi rouvrent une commande", async ({ page }) => {
+  const email = newEmail();
+  await page.goto("/commande?produit=budget-de-commerce");
+  await pay(page, "Accepter le paiement", email);
+  await expect(
+    page.getByRole("heading", { name: "Paiement confirmé" }),
+  ).toBeVisible();
+  const receipt = await waitForAccessLink(email);
+
+  await page.context().clearCookies();
+  await page.goto("/suivi");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByRole("button", { name: "Recevoir le lien" }).click();
+  await expect(
+    page.getByText(`Si une commande payée existe avec ${email}`),
+  ).toBeVisible();
+  const link = await waitForAccessLink(email, 2);
+  expect(link).not.toBe(receipt);
+
+  for (const url of [receipt, link]) {
+    await page.context().clearCookies();
+    await page.goto(url);
+    await expect(page).toHaveURL("/commande/retour");
+    await expect(
+      page.getByRole("link", { name: /^Télécharger/ }),
+    ).toBeVisible();
+  }
+  await page.goto(`/commande/acces/${"a".repeat(43)}`);
+  await expect(page.getByText(/^Ce lien n’est plus valable/)).toBeVisible();
+});
+
+test("les adresses techniques sont fermées aux curieux", async ({
+  request,
+}) => {
+  const notification = await request.post("/api/paiement/notification", {
+    form: { "data[status]": "completed", "data[hash]": "faux" },
+  });
+  expect(notification.status()).toBe(403);
+  const task = "/api/taches/rapprochement";
+  expect((await request.get(task)).status()).toBe(401);
+  const headers = { authorization: "Bearer faux" };
+  expect((await request.get(task, { headers })).status()).toBe(401);
 });
 
 test("un paiement refusé garde le panier et permet de réessayer", async ({
@@ -163,7 +208,8 @@ test("les filtres, le tri et les pages vivent dans l'adresse", async ({
   page,
 }, testInfo) => {
   await page.goto("/produits");
-  await expect(page.getByText("20 produits disponibles")).toBeVisible();
+  // Au moins 20 : un test d'administration peut en avoir un de plus en vente.
+  await expect(page.getByText(/^2\d produits disponibles/)).toBeVisible();
   await page.getByRole("link", { name: "Page suivante" }).click();
   await expect(page).toHaveURL("/produits?page=2");
 

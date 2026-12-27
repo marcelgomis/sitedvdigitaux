@@ -38,7 +38,7 @@ const views: Record<OrderStatus, View> = {
   payee: {
     icon: CircleCheck,
     title: "Paiement confirmé",
-    text: "Vos fichiers sont prêts à être téléchargés.",
+    text: "Vos fichiers sont prêts. Un reçu avec un lien d’accès arrive aussi par e-mail.",
     className: "bg-emerald-100 text-emerald-900",
   },
   a_verifier: {

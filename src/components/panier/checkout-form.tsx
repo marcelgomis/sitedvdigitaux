@@ -50,7 +50,7 @@ export function CheckoutForm({ items }: { items: Product[] }) {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               error={state.fieldErrors?.email?.[0]}
-              hint="Il servira à retrouver votre commande."
+              hint="Vous y recevrez votre reçu et le lien de vos fichiers."
             />
             {email.includes("@") && (
               <p className="rounded-2xl bg-panel p-4">

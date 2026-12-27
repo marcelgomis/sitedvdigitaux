@@ -6,6 +6,7 @@ const tones = {
   promo: "bg-promo text-white",
   accent: "bg-accent-soft text-accent",
   brand: "bg-brand-soft text-brand",
+  neutral: "bg-zinc-200 text-zinc-800",
 };
 
 type BadgeProps = ComponentProps<"span"> & { tone: keyof typeof tones };

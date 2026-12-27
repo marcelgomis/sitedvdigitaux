@@ -25,12 +25,8 @@ export function DownloadList({ items }: DownloadListProps) {
               {file.type}, {file.size}
             </p>
           </div>
-          {/* Un simple lien : c'est un fichier, pas une page du site. */}
-          <a
-            href={`/api/telechargement/${id}`}
-            download
-            className={buttonClass()}
-          >
+          {/* Un simple lien, sans « download » : une erreur doit s'afficher. */}
+          <a href={`/api/telechargement/${id}`} className={buttonClass()}>
             <Download aria-hidden className="size-5" />
             Télécharger
             <span className="sr-only"> {title}</span>

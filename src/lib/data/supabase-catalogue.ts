@@ -5,7 +5,7 @@ import { toWords } from "./local-catalogue";
 import { PAGE_SIZE, type ProductQuery, type Sort } from "./query";
 import type { Product } from "./types";
 
-const PRODUCT = "*, category:categories!inner(slug)";
+export const PRODUCT = "*, category:categories!inner(slug)";
 /** Code de PostgREST quand la page demandée est au-delà de la dernière. */
 const OUT_OF_RANGE = "PGRST103";
 
@@ -13,7 +13,7 @@ type ProductRow = Database["public"]["Tables"]["products"]["Row"] & {
   category: { slug: string };
 };
 
-function toProduct(row: ProductRow): Product {
+export function toProduct(client: Client, row: ProductRow): Product {
   return {
     slug: row.slug,
     // La base refuse un produit publié sans date.
@@ -37,7 +37,14 @@ function toProduct(row: ProductRow): Product {
     highlights: row.highlights,
     outline: row.outline,
     excerpt: row.excerpt,
-    cover: { theme: row.cover_theme, title: row.cover_title },
+    cover: {
+      theme: row.cover_theme,
+      title: row.cover_title,
+      image: row.cover_path
+        ? client.storage.from("couvertures").getPublicUrl(row.cover_path).data
+            .publicUrl
+        : undefined,
+    },
   };
 }
 
@@ -94,7 +101,7 @@ export function createSupabaseCatalogue(client: Client): Catalogue {
         page = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
         result = await fetchPage(query, page);
       }
-      const products = unwrap(result).map(toProduct);
+      const products = unwrap(result).map((row) => toProduct(client, row));
       const total = result.count ?? products.length;
       return {
         products,
@@ -113,7 +120,7 @@ export function createSupabaseCatalogue(client: Client): Catalogue {
       if (wanted.length === 0) return [];
       const products = unwrap(
         await client.from("products").select(PRODUCT).in("slug", wanted),
-      ).map(toProduct);
+      ).map((row) => toProduct(client, row));
       return wanted.flatMap(
         (slug) => products.find((product) => product.slug === slug) ?? [],
       );
@@ -144,7 +151,24 @@ export function createSupabaseCatalogue(client: Client): Catalogue {
       ]);
       return [...unwrap(same), ...unwrap(different)]
         .slice(0, limit)
-        .map(toProduct);
+        .map((row) => toProduct(client, row));
+    },
+
+    async listReviews(slug) {
+      const rows = unwrap(
+        await client
+          .from("reviews")
+          .select("author, rating, text, created_at, products!inner(slug)")
+          .eq("products.slug", slug)
+          .order("created_at", { ascending: false })
+          .limit(50),
+      );
+      return rows.map(({ author, rating, text, created_at }) => ({
+        author,
+        rating,
+        text,
+        createdAt: created_at,
+      }));
     },
 
     async listCategories() {

@@ -204,14 +204,16 @@ Montants en **entiers FCFA** (pas de décimales). Clés `uuid`, dates en UTC.
 | `orders` | Commandes | E-mail, `user_id` facultatif, total, statut, empreinte du jeton d'accès |
 | `order_items` | Lignes | Titre et prix **copiés** au moment de l'achat |
 | `payments` | Tentatives de paiement | Couple prestataire + référence unique |
-| `payment_events` | Journal des notifications | Une notification répétée ne compte qu'une fois |
-| `entitlements` | Droits d'accès aux fichiers | Unique par ligne de commande, révocable |
+| `payment_events` | Journal des changements d'état | Une notification répétée ne compte qu'une fois |
+| `access_links` | Liens d'accès envoyés par e-mail | Empreinte seule, valables 90 jours |
 | `downloads` | Historique des téléchargements | Quota et détection d'abus |
 | `reviews` | Avis | Achat requis, un par client et par produit, modération |
 | `favorites` | Favoris des clients connectés | Fusionnés à la connexion |
 | `rate_limits` | Limitation des abus | Accès serveur uniquement |
 
-Chaque table est créée avec le code qui l'utilise. Phase 3 : `admins`, `categories`, `products`, `product_files`, `orders`, `order_items`, `payments`. Phase 4 : `profiles`, `favorites`, `rate_limits`. Phase 5 : `payment_events`, `entitlements`, `downloads`, `reviews`. Phase 6 : `product_images`.
+Chaque table est créée avec le code qui l'utilise. Phase 3 : `admins`, `categories`, `products`, `product_files`, `orders`, `order_items`, `payments`. Phase 4 : `profiles`, `favorites`, `rate_limits`. Phase 5 : `payment_events`, `access_links`, `downloads`, `reviews`. Phase 6 : `product_images`.
+
+**Droit de télécharger :** il n'a pas de table à lui. Il découle du statut `payee` de la commande : les deux ne peuvent pas se contredire, et un remboursement ferme l'accès aussitôt.
 
 **Statuts d'une commande :** `en_attente` → `payee`, `echouee`, `expiree`, `a_verifier` (montant incohérent) ; puis `remboursee`. Un paiement confirmé après expiration est quand même livré.
 
@@ -236,16 +238,16 @@ C'est la partie la plus sensible, et elle n'était pas dans ta liste d'étapes :
 2. Serveur : relit les prix en base, crée la commande « en_attente » et la facture PayDunya
 3. Le client paie avec Wave ou Orange Money sur la page PayDunya
 4a. PayDunya notifie le webhook  ┐
-4b. Le client revient sur le site ├─ même fonction : verifierPaiement()
+4b. Le client revient sur le site ├─ même fonction : verifyOrder()
 4c. Tâche de rapprochement        ┘
 5. Serveur : interroge PayDunya directement, compare référence, montant, devise et mode
-6. Une transaction unique en base : commande payée + droits d'accès créés
+6. Une transaction unique en base : commande payée et journal écrit
 7. E-mail avec reçu et lien, page de téléchargement affichée
 ```
 
 **Règles non négociables**
 
-- **La notification ne prouve rien à elle seule.** D'après le code d'un SDK tiers, PayDunya authentifie ses notifications par une empreinte fixe de la clé principale, qui ne protège pas le contenu du message. On s'en sert comme signal, puis on interroge PayDunya.
+- **La notification ne prouve rien à elle seule.** PayDunya authentifie ses notifications par une empreinte fixe de la clé principale, qui ne protège pas le contenu du message. On s'en sert comme signal, puis on interroge PayDunya.
 - La page de retour n'affiche jamais « payé » sans cette vérification.
 - L'étape 6 verrouille la commande : deux notifications simultanées livrent une seule fois.
 - Montant différent : statut `a_verifier`, aucune livraison, alerte.
@@ -260,11 +262,13 @@ C'est la partie la plus sensible, et elle n'était pas dans ta liste d'étapes :
 
 | | Wave + Orange Money | Environnement de test | Fiabilité de mes informations |
 |---|---|---|---|
-| **PayDunya** | Oui, et carte | Oui | SDK et wrapper tiers lus ; **doc officielle inaccessible (403)** |
+| **PayDunya** | Oui, et carte | Oui | Doc officielle lue en phase 5 |
 | Wave direct | Wave seul | Aucun mentionné | Doc officielle lue ; notifications bien signées, remboursement par API |
 | PayTech | À confirmer | À confirmer | **Doc officielle inaccessible (502)** |
 
-Avant de coder la phase 5, on lit la documentation depuis ton compte PayDunya : adresses, statuts exacts (mes deux sources divergent sur `canceled`/`cancelled` et `fail`/`failed`), montant minimum, remboursement.
+D'après la doc officielle : les statuts sont `pending`, `completed`, `cancelled` et `failed`, une facture en attente est annulée après 24 h, et le remboursement est manuel. Reste à demander à PayDunya : le montant minimum et les frais.
+
+**Rapprochement :** `vercel.json` le lance une fois par jour, le maximum de l'offre Vercel gratuite. À rapprocher en phase 8, par exemple toutes les 15 minutes.
 
 ## 10. Sécurité
 
@@ -347,11 +351,12 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 **Terminé quand :** les tests prouvent que client A ne voit rien de client B, et qu'un client n'entre pas dans l'admin.
 
 ### Phase 5 : paiement, livraison, administration
-- [ ] Lecture de la doc officielle, adaptateur PayDunya en mode test
+- [x] Lecture de la doc officielle, adaptateur PayDunya, testé avec de fausses réponses
+- [ ] Achat dans l'environnement de test PayDunya : attend tes clés de test
 - [ ] Déploiement Vercel de prévisualisation : le webhook exige une adresse publique
-- [ ] Commande, webhook, retour, rapprochement, livraison unique
-- [ ] Téléchargement sécurisé, e-mail de reçu, `/suivi`
-- [ ] Admin : produits, envoi direct des fichiers vers Supabase, commandes, avis
+- [x] Commande, webhook, retour, rapprochement, livraison unique
+- [x] Téléchargement sécurisé, e-mail de reçu, `/suivi`
+- [x] Admin : produits, envoi direct des fichiers vers Supabase, commandes, avis
 
 **Terminé quand :** un achat de bout en bout réussit dans l'environnement de test PayDunya et tous les cas de panne de la section 11 passent.
 
@@ -359,6 +364,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 - [ ] Promesse, produits vedettes, catégories, étapes d'achat, garanties, questions fréquentes
 - [ ] Pages légales, aide, contact
 - [ ] Référencement, images de partage, vrais produits
+- [ ] Rayons de la vraie boutique : l'administration ne sait pas encore les créer
 
 **Terminé quand :** objectifs Lighthouse atteints, aucun texte provisoire, aucune affirmation inventée.
 
@@ -385,9 +391,9 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 | Risque | Réponse |
 |---|---|
 | Compte marchand long à valider | Démarrer maintenant ; tout le reste avance avec le mode test |
-| Doc PayDunya différente de mes sources | Adaptateur isolé ; vérification avant la phase 5 |
+| PayDunya répond autrement que sa doc | Adaptateur isolé ; achat dans leur environnement de test avant l'ouverture |
 | Gros fichiers vidéo | Vérifier les limites de taille et de bande passante Supabase avant de vendre des formations vidéo |
-| E-mail mal saisi par un client | Double affichage avant paiement, accès immédiat sur l'appareil, correction possible par l'admin |
+| E-mail mal saisi par un client | Double affichage avant paiement, accès immédiat sur l'appareil ; la correction par l'admin reste à ajouter |
 | Client qui paie puis ferme la page | Webhook et rapprochement livrent sans son retour |
 
 ## 14. Sources
@@ -396,4 +402,4 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 - [Supabase côté serveur](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs), [clés d'API](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys), [envoi d'e-mails](https://supabase.com/docs/guides/auth/auth-smtp), [mise en pause](https://supabase.com/docs/guides/platform/free-project-pausing)
 - [Règles d'usage Vercel](https://vercel.com/docs/limits/fair-use-guidelines)
 - [Wave Checkout](https://docs.wave.com/checkout) et [webhooks Wave](https://docs.wave.com/webhook)
-- PayDunya, sources non officielles : [README du SDK Node](https://app.unpkg.com/paydunya@1.0.12/files/README.md), [wrapper tecafrik](https://cdn.jsdelivr.net/npm/@tecafrik/africa-payment-sdk@1.2.13/src/sdk/providers/paydunya.ts)
+- PayDunya : [documentation officielle de l'API HTTP](https://developers.paydunya.com/doc/FR/http_json)

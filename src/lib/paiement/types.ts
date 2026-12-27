@@ -3,6 +3,7 @@ export type PaymentRequest = {
   /** Montant en FCFA entiers. */
   amount: number;
   email: string;
+  phone: string;
   method: PaymentMethod;
   returnPath: string;
 };
@@ -18,8 +19,7 @@ export type PaymentCheck = {
 
 /**
  * Contrat d'un prestataire de paiement. Changer de prestataire revient à
- * écrire un nouvel adaptateur. La lecture des notifications s'ajoutera en
- * phase 5, avec le vrai prestataire.
+ * écrire un nouvel adaptateur.
  */
 export type PaymentProvider = {
   name: string;
@@ -28,4 +28,9 @@ export type PaymentProvider = {
   ): Promise<{ providerRef: string; redirectUrl: string }>;
   /** Interroge le prestataire : seule source fiable de l'état du paiement. */
   verifyPayment(providerRef: string): Promise<PaymentCheck>;
+  /**
+   * Paiement concerné par une notification, ou undefined si elle ne vient pas
+   * du prestataire. Son contenu n'est jamais cru : il faut ensuite vérifier.
+   */
+  readNotification(body: URLSearchParams): string | undefined;
 };

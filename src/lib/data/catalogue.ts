@@ -1,5 +1,5 @@
 import type { ProductQuery } from "./query";
-import type { Category, Product } from "./types";
+import type { Category, Product, Review } from "./types";
 
 export type ProductPage = {
   products: Product[];
@@ -21,6 +21,8 @@ export type Catalogue = {
   getProducts(slugs: string[]): Promise<Product[]>;
   listProductSlugs(): Promise<string[]>;
   listRelated(product: Product, limit: number): Promise<Product[]>;
+  /** Avis publiés, du plus récent au plus ancien. */
+  listReviews(slug: string): Promise<Review[]>;
   listCategories(): Promise<Category[]>;
   getCategory(slug: string): Promise<Category | undefined>;
 };

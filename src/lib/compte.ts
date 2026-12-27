@@ -4,6 +4,7 @@ import type { CurrentUser } from "@/lib/auth/session";
 import type { OrderItem } from "@/lib/commandes/types";
 import type { OrderStatus } from "@/lib/data/types";
 import { unwrap } from "@/lib/supabase/clients";
+import type { Database } from "@/lib/supabase/types";
 
 export type MyOrder = {
   reference: string;
@@ -75,6 +76,23 @@ export async function findMyDownload(
     .maybeSingle();
   if (error) throw new Error(`Supabase : ${error.message}`);
   return data ? toItem(data) : undefined;
+}
+
+export type MyReview = {
+  slug: string;
+  rating: number;
+  text: string;
+  status: Database["public"]["Enums"]["review_status"];
+};
+
+export async function listMyReviews({
+  client,
+}: CurrentUser): Promise<MyReview[]> {
+  const rows = unwrap(await client.rpc("my_reviews"));
+  return rows.map(({ product_slug, ...review }) => ({
+    ...review,
+    slug: product_slug,
+  }));
 }
 
 export async function getMyProfile({ client, id }: CurrentUser) {
