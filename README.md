@@ -30,6 +30,10 @@ Sans les trois valeurs `SUPABASE_*`, le site utilise des produits de démonstrat
 4. Remplir `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` et `SUPABASE_SECRET_KEY` dans `.env.local`
 5. `npm run test:supabase` vérifie que tout répond comme prévu
 
+La base de développement actuelle a été créée depuis l'éditeur SQL, sans la CLI. Avant le prochain `db push`, faire les étapes 1 et 2, puis déclarer une seule fois les migrations déjà en place :
+
+`npm run supabase -- migration repair --remote --status applied 20261226180000 20261226180100 20261226180200`
+
 Ne jamais utiliser `--include-seed` sur la base de production : ces produits sont fictifs.
 
 Après une modification des tables, ajouter un fichier dans `supabase/migrations`, refaire l'étape 3, puis lancer `npm run db:types`.

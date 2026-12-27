@@ -1,6 +1,6 @@
 # Plan d'implémentation : boutique de produits digitaux
 
-Version 1.4, 26 décembre 2026. Boutique nommée ZENTROsn, Next.js 16. Phases 0, 1 et 2 faites. Phase 3 codée et testée en local, reste à la vérifier sur un vrai projet Supabase.
+Version 1.5, 27 décembre 2026. Boutique nommée ZENTROsn, Next.js 16. Phases 0 à 3 faites. Prochaine étape : phase 4, authentification.
 
 ## 1. Ce qu'on construit
 
@@ -330,9 +330,9 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 3 : base de données
 - [x] Migrations, index, contraintes, règles RLS, espaces de stockage
-- [ ] Version Supabase de `lib/data`, recherche en français tolérante aux accents
-- [ ] Types TypeScript générés, données de départ
-- [ ] Tests RLS et tests de contrat
+- [x] Version Supabase de `lib/data`, recherche en français tolérante aux accents
+- [x] Données de départ, types TypeScript écrits à la main et comparés à la vraie base dans la CI
+- [x] Tests RLS et tests de contrat
 
 **Terminé quand :** le site fonctionne à l'identique sur Supabase, et un visiteur ne peut lire ni commande ni fichier.
 
