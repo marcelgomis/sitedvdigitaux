@@ -361,10 +361,12 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 **Terminé quand :** un achat de bout en bout réussit dans l'environnement de test PayDunya et tous les cas de panne de la section 11 passent.
 
 ### Phase 6 : landing page et contenus
-- [ ] Promesse, produits vedettes, catégories, étapes d'achat, garanties, questions fréquentes
-- [ ] Pages légales, aide, contact
-- [ ] Référencement, images de partage, vrais produits
-- [ ] Rayons de la vraie boutique : l'administration ne sait pas encore les créer
+- [x] Promesse, produits vedettes, catégories, étapes d'achat, garanties, questions fréquentes
+- [x] Pages légales, aide, contact
+- [x] Référencement, images de partage
+- [x] Rayons : création, ordre et suppression dans l'administration
+- [ ] Vrais produits et vrais rayons, saisis par toi
+- [ ] Identité du vendeur (variables `SELLER_*`) et textes légaux relus par un juriste
 
 **Terminé quand :** objectifs Lighthouse atteints, aucun texte provisoire, aucune affirmation inventée.
 
@@ -380,6 +382,8 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 - [ ] Supabase prod, migrations, variables Vercel, domaine, SPF/DKIM/DMARC
 - [ ] Limites de connexion de Supabase : elles comptent l'adresse du serveur, pas celle du client ; à vérifier et ajuster
 - [ ] Clés de paiement réelles, saisies par toi
+- [ ] `SITE_INDEXABLE=true` le jour de l'ouverture, puis envoi du plan du site à Google
+- [ ] Déclaration des données personnelles à la CDP
 - [ ] Alertes d'erreurs et de paiements `a_verifier`
 - [ ] **Un achat réel à petit montant, effectué par toi**, puis remboursé
 - [ ] Nouveau passage de tests sur le site en ligne, procédure de retour arrière écrite

@@ -13,6 +13,14 @@ const paydunyaKeys = [
   "PAYDUNYA_TOKEN",
 ] as const;
 
+/** Informations que le vendeur doit donner (décret 2008-718, article 8). */
+const sellerKeys = [
+  "SELLER_NAME",
+  "SELLER_ADDRESS",
+  "SELLER_EMAIL",
+  "SELLER_PHONE",
+] as const;
+
 const schema = z
   .object({
     NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
@@ -40,6 +48,19 @@ const schema = z
       .optional(),
     /** Contourne les règles d'accès : ne doit jamais quitter le serveur. */
     SUPABASE_SECRET_KEY: z.string().startsWith("sb_secret_").optional(),
+    /** « true » à l'ouverture : les moteurs de recherche peuvent référencer. */
+    SITE_INDEXABLE: z.enum(["true", "false"]).optional(),
+    /** Identité du vendeur, affichée dans les pages légales et le contact. */
+    SELLER_NAME: z.string().optional(),
+    SELLER_ADDRESS: z.string().optional(),
+    SELLER_EMAIL: z.email().optional(),
+    SELLER_PHONE: z.string().optional(),
+    /** Numéro WhatsApp avec l'indicatif du pays, par exemple +221770000000. */
+    SELLER_WHATSAPP: z
+      .string()
+      .regex(/^\+\d{8,15}$/, "au format +221770000000")
+      .optional(),
+    SELLER_NINEA: z.string().optional(),
     VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
   })
   .refine(
@@ -102,6 +123,17 @@ const schema = z
         code: "custom",
         path: [key],
         message: "manque : les trois valeurs Supabase vont ensemble",
+      });
+    }
+  })
+  .superRefine((env, context) => {
+    if (env.VERCEL_ENV !== "production") return;
+    for (const key of sellerKeys) {
+      if (env[key]) continue;
+      context.addIssue({
+        code: "custom",
+        path: [key],
+        message: "obligatoire en production : identité du vendeur",
       });
     }
   });

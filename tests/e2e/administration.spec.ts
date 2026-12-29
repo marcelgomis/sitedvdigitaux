@@ -180,3 +180,52 @@ test("un produit de sa création à son remboursement", async ({
     elsewhere.getByRole("heading", { name: "Commande remboursée" }),
   ).toBeVisible();
 });
+
+test("un rayon de sa création à sa suppression", async ({ page }) => {
+  const name = `Rayon de test ${code}`;
+  await signIn(page, admin);
+  await page.goto("/admin/rayons/nouveau");
+  await page.getByLabel("Nom").fill(name);
+  await page.getByLabel("Description").fill("Créé par un test.");
+  await page.getByLabel("Ordre d’affichage").fill("900");
+  await page.getByRole("button", { name: "Créer le rayon" }).click();
+  await expect(page).toHaveURL("/admin/rayons");
+
+  try {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name })).toBeVisible();
+
+    // Le même nom est refusé, et la saisie reste.
+    await page.goto("/admin/rayons/nouveau");
+    await page.getByLabel("Nom").fill(name);
+    await page.getByLabel("Description").fill("Doublon.");
+    await page.getByRole("button", { name: "Créer le rayon" }).click();
+    await expect(
+      page.getByText("Un autre rayon porte déjà ce nom."),
+    ).toBeVisible();
+    await expect(page.getByLabel("Nom")).toHaveValue(name);
+
+    // Un rayon utilisé ne propose pas la suppression.
+    await page.goto("/admin/rayons");
+    await page.getByRole("link", { name: "Création" }).click();
+    await expect(
+      page.getByText(/^Ce rayon contient des produits/),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Supprimer" })).toHaveCount(
+      0,
+    );
+  } finally {
+    await page.goto("/admin/rayons");
+    await page.getByRole("link", { name }).click();
+    await page.getByLabel("Description").fill("Modifié par un test.");
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText("Le rayon est enregistré.")).toBeVisible();
+    await expectAccessible(page);
+    await page.getByLabel(/^Je veux supprimer ce rayon/).check();
+    await page.getByRole("button", { name: "Supprimer" }).click();
+    await expect(page).toHaveURL("/admin/rayons");
+  }
+  await expect(page.getByRole("link", { name })).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name })).toHaveCount(0);
+});

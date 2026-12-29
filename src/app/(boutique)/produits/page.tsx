@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { CataloguePage } from "@/components/produit/catalogue-page";
 import { catalogue } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Produits digitaux" };
+export const metadata: Metadata = {
+  title: "Produits digitaux",
+  description:
+    "Tous nos e-books, formations et modèles à télécharger, payés avec Wave, Orange Money ou carte bancaire.",
+};
 
 export default async function ProductsPage({
   searchParams,

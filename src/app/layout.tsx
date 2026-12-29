@@ -10,15 +10,17 @@ const inter = Inter({
   display: "swap",
 });
 
+const { NEXT_PUBLIC_SITE_URL, SITE_INDEXABLE } = parseEnv(process.env);
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    parseEnv({ NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL })
-      .NEXT_PUBLIC_SITE_URL,
-  ),
+  metadataBase: new URL(NEXT_PUBLIC_SITE_URL),
+  // Relatif à chaque page : les filtres ne créent pas de doublons.
+  alternates: { canonical: "./" },
+  openGraph: { siteName: site.name, locale: site.locale, type: "website" },
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.description,
-  // À retirer en phase 8 : le site ne doit pas être indexé avant son ouverture.
-  robots: { index: false, follow: false },
+  robots:
+    SITE_INDEXABLE === "true" ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#f5f5f5" };

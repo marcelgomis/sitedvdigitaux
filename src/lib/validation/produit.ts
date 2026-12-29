@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { coverThemes, productFormats } from "@/lib/data/types";
 
-const required = (max: number) =>
+export const required = (max: number) =>
   z
     .string()
     .trim()

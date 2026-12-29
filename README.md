@@ -63,6 +63,12 @@ Les tests navigateur de l'administration utilisent `E2E_ADMIN_EMAIL` et `E2E_ADM
 
 Les fichiers envoyés vont directement du navigateur à Supabase. L'offre gratuite limite chaque fichier à 50 Mo.
 
+## Identité du vendeur
+
+Les pages légales et la page de contact lisent les variables `SELLER_*` de `.env.example`. Le site refuse de démarrer en production sans nom, adresse, e-mail et téléphone. Ces valeurs sont affichées à tous les visiteurs.
+
+Le site reste caché des moteurs de recherche tant que `SITE_INDEXABLE` ne vaut pas `true`.
+
 ## Vérifier
 
 | Commande                         | Vérifie                                     |

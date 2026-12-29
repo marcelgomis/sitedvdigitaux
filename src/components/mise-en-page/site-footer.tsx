@@ -1,35 +1,64 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-const links = [
-  { href: "/produits", label: "Tous les produits" },
-  { href: "/suivi", label: "Suivi de commande" },
-  { href: "/compte", label: "Mon compte" },
+const groups = [
+  {
+    title: "Boutique",
+    links: [
+      { href: "/produits", label: "Tous les produits" },
+      { href: "/suivi", label: "Suivi de commande" },
+      { href: "/compte", label: "Mon compte" },
+    ],
+  },
+  {
+    title: "Aide",
+    links: [
+      { href: "/aide", label: "Questions fréquentes" },
+      { href: "/contact", label: "Contact" },
+      { href: "/remboursements", label: "Remboursements" },
+    ],
+  },
+  {
+    title: "Informations",
+    links: [
+      { href: "/conditions-de-vente", label: "Conditions de vente" },
+      { href: "/confidentialite", label: "Confidentialité" },
+      { href: "/mentions-legales", label: "Mentions légales" },
+    ],
+  },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto max-w-6xl px-3 pt-6 pb-32 sm:px-6 lg:pb-10">
-      <div className="flex flex-col gap-4 px-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
+    <footer className="mx-auto max-w-6xl px-3 pt-10 pb-32 sm:px-6 lg:pb-12">
+      <div className="grid gap-8 px-2 md:grid-cols-[1fr_2fr]">
+        <div className="max-w-xs space-y-1">
           <p className="font-bold">{site.name}</p>
           <p className="text-sm text-ink-muted">
             Paiement par Wave, Orange Money ou carte bancaire.
           </p>
         </div>
-        <nav aria-label="Pied de page">
-          <ul className="flex flex-wrap gap-x-6">
-            {links.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav
+          aria-label="Pied de page"
+          className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3"
+        >
+          {groups.map(({ title, links }) => (
+            <div key={title}>
+              <p className="text-sm font-semibold">{title}</p>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="flex min-h-11 items-center text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
     </footer>

@@ -4,7 +4,7 @@ import type { CoverTheme, Product } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
 import { formats } from "./formats";
 
-const themes: Record<
+export const coverColors: Record<
   CoverTheme,
   { ground: string; face: string; ink: string }
 > = {
@@ -53,7 +53,7 @@ export function ProductCover({
     );
   }
 
-  const { ground, face, ink } = themes[product.cover.theme];
+  const { ground, face, ink } = coverColors[product.cover.theme];
   const Icon = formats[product.format].icon;
   const shape = { background: face, color: ink };
   const title = (
