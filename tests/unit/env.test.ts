@@ -100,6 +100,20 @@ describe("parseEnv", () => {
     ).toThrow(/interdit en production/);
   });
 
+  it("exige un numéro pour payer par WhatsApp", () => {
+    const whatsapp = {
+      PAYMENT_PROVIDER: "whatsapp",
+      SELLER_WHATSAPP: "+221770000000",
+      CRON_SECRET: "s".repeat(32),
+    };
+    const base = { ...production, ...supabase, ...email, ...whatsapp };
+    expect(() => parseEnv(base)).not.toThrow();
+    expect(() => parseEnv({ ...base, SELLER_WHATSAPP: "" })).toThrow(
+      /SELLER_WHATSAPP/,
+    );
+    expect(() => parseEnv({ ...base, CRON_SECRET: "" })).toThrow(/CRON_SECRET/);
+  });
+
   it("exige Supabase en production, au complet partout ailleurs", () => {
     expect(() => parseEnv(production)).toThrow(/SUPABASE_URL/);
     expect(getSupabaseConfig({})).toBeUndefined();

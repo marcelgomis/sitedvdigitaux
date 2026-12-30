@@ -23,11 +23,16 @@ export type PaymentCheck = {
  */
 export type PaymentProvider = {
   name: string;
+  /** Durée, en millisecondes, avant d'abandonner une commande impayée. */
+  expiresAfter?: number;
   createCheckout(
     request: PaymentRequest,
   ): Promise<{ providerRef: string; redirectUrl: string }>;
-  /** Interroge le prestataire : seule source fiable de l'état du paiement. */
-  verifyPayment(providerRef: string): Promise<PaymentCheck>;
+  /**
+   * Interroge le prestataire : seule source fiable de l'état du paiement.
+   * Rend undefined quand seul un administrateur peut confirmer le paiement.
+   */
+  verifyPayment(providerRef: string): Promise<PaymentCheck | undefined>;
   /**
    * Paiement concerné par une notification, ou undefined si elle ne vient pas
    * du prestataire. Son contenu n'est jamais cru : il faut ensuite vérifier.

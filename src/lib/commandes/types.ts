@@ -34,7 +34,8 @@ export type Settlement = Extract<
 >;
 
 /** Ce qui a déclenché la vérification. */
-export type SettlementSource = "notification" | "retour" | "rapprochement";
+export type SettlementSource =
+  "notification" | "retour" | "rapprochement" | "admin";
 
 export type AccessLink = {
   tokenHash: string;

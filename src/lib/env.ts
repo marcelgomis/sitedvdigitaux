@@ -25,8 +25,11 @@ const schema = z
   .object({
     NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
     NODE_ENV: z.string().optional(),
-    /** « simulation » : faux paiement, pour le développement et les tests. */
-    PAYMENT_PROVIDER: z.enum(["simulation", "paydunya"]).optional(),
+    /**
+     * « simulation » : faux paiement, pour le développement et les tests.
+     * « whatsapp » : le vendeur reçoit l'argent et confirme à la main.
+     */
+    PAYMENT_PROVIDER: z.enum(["simulation", "whatsapp", "paydunya"]).optional(),
     /** « test » : environnement de test PayDunya, sans argent réel. */
     PAYDUNYA_MODE: z.enum(["test", "live"]).optional(),
     PAYDUNYA_MASTER_KEY: z.string().optional(),
@@ -112,6 +115,17 @@ const schema = z
       refuse("PAYDUNYA_MODE", "le mode test est interdit en production");
     }
     if (!env.CRON_SECRET) refuse("CRON_SECRET", "obligatoire en production");
+  })
+  .superRefine((env, context) => {
+    if (env.PAYMENT_PROVIDER !== "whatsapp") return;
+    const refuse = (path: string, message: string) =>
+      context.addIssue({ code: "custom", path: [path], message });
+    if (!env.SELLER_WHATSAPP) {
+      refuse("SELLER_WHATSAPP", "manque : obligatoire pour payer par WhatsApp");
+    }
+    if (env.VERCEL_ENV === "production" && !env.CRON_SECRET) {
+      refuse("CRON_SECRET", "obligatoire en production");
+    }
   })
   .superRefine((env, context) => {
     const missing = supabaseKeys.filter((key) => !env[key]);

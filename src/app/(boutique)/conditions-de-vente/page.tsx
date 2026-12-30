@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SellerDetails } from "@/components/ui/seller-details";
 import { TextPage } from "@/components/ui/text-page";
+import { getPaymentTexts } from "@/lib/paiement/textes";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export default function TermsPage() {
     <TextPage
       title="Conditions de vente"
       description="Elles s’appliquent à tous les achats faits sur ce site."
-      updated="29 décembre 2026"
+      updated="30 décembre 2026"
     >
       <section>
         <h2>1. Le vendeur</h2>
@@ -42,10 +43,8 @@ export default function TermsPage() {
         <h2>4. La commande et le paiement</h2>
         <p>
           Vous choisissez vos produits, vous indiquez votre e-mail et votre
-          téléphone, vous vérifiez le total, puis vous payez avec Wave, Orange
-          Money ou une carte bancaire sur la page de notre prestataire de
-          paiement. La vente est conclue quand le prestataire nous confirme que
-          le montant exact a été reçu. Un reçu vous est alors envoyé par e-mail.
+          téléphone, {getPaymentTexts().terms} Un reçu vous est alors envoyé par
+          e-mail.
         </p>
         <p>
           Si le montant reçu est différent du total, nous mettons la commande de

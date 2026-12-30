@@ -20,6 +20,17 @@ La simulation est active avec `npm run dev`. Avec `npm start`, elle demande `PAY
 
 Sans Supabase configuré, les commandes sont gardées en mémoire et disparaissent quand le serveur redémarre.
 
+## Paiement par WhatsApp
+
+Avec `PAYMENT_PROVIDER=whatsapp` et `SELLER_WHATSAPP`, aucun prestataire n'est nécessaire :
+
+1. Le client passe commande. Un bouton ouvre WhatsApp avec un message prêt : référence, produits et total.
+2. Le vendeur répond, et reçoit l'argent sur son compte Wave ou Orange Money.
+3. Il vérifie l'argent **dans son application**, jamais sur une capture d'écran, puis ouvre la commande dans l'administration et choisit « Confirmer et livrer ».
+4. Le client voit ses fichiers sur la page de sa commande et reçoit son reçu par e-mail.
+
+Une commande impayée expire après sept jours. Un paiement tardif peut encore être confirmé. Le site est construit avec ces textes : après un changement de `PAYMENT_PROVIDER`, il faut le reconstruire.
+
 ## Paiement PayDunya
 
 Avec `PAYMENT_PROVIDER=paydunya`, le site utilise PayDunya. Les clés se trouvent dans le compte PayDunya Business, menu « Intégrez notre API ». Commencer par les clés de test et `PAYDUNYA_MODE=test` : aucun argent ne circule.
@@ -100,7 +111,7 @@ Le site refuse de se construire en production s'il manque une valeur importante 
 1. Offre Vercel Pro : l'offre gratuite est réservée à un usage non commercial.
 2. Un projet Supabase neuf, à Paris, séparé de celui de développement. Le relier, puis `npm run supabase -- db push --remote`, sans `--include-seed`.
 3. Nom de domaine relié à Vercel, et vérifié chez Resend (SPF, DKIM, DMARC).
-4. Variables « Production » : toutes celles de `.env.example`, avec `PAYMENT_PROVIDER=paydunya` et `PAYDUNYA_MODE=live`. Enregistrer les clés en type « Secret », et vérifier qu'aucune valeur d'essai n'est cochée pour « Production ».
+4. Variables « Production » : toutes celles de `.env.example`, avec `PAYMENT_PROVIDER=whatsapp`, ou `paydunya` et `PAYDUNYA_MODE=live`. Enregistrer les clés en type « Secret », et vérifier qu'aucune valeur d'essai n'est cochée pour « Production ».
 5. Compte du vendeur créé sur le site, puis ajouté aux administrateurs. Jamais le compte de test.
 6. Rayons, produits et fichiers ajoutés depuis l'administration.
 7. Un achat réel à petit prix, vérifié jusqu'au compte marchand, puis remboursé.

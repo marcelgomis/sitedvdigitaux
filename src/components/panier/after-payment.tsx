@@ -15,7 +15,10 @@ export function ClearPurchased({ slugs }: { slugs: string[] }) {
 const DELAY = 4000;
 const MAX_REFRESHES = 45;
 
-/** Redemande l'état du paiement pendant trois minutes, onglet visible. */
+/**
+ * Redemande l'état du paiement pendant trois minutes, onglet visible, puis à
+ * chaque retour sur la page : le client a pu passer par une autre application.
+ */
 export function RefreshWhilePending() {
   const router = useRouter();
   useEffect(() => {
@@ -25,7 +28,14 @@ export function RefreshWhilePending() {
       router.refresh();
       if (++count >= MAX_REFRESHES) clearInterval(timer);
     }, DELAY);
-    return () => clearInterval(timer);
+    const onReturn = () => {
+      if (!document.hidden) router.refresh();
+    };
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
   }, [router]);
   return null;
 }

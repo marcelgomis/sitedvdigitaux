@@ -352,6 +352,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 5 : paiement, livraison, administration
 - [x] Lecture de la doc officielle, adaptateur PayDunya, testé avec de fausses réponses
+- [x] Paiement convenu sur WhatsApp et confirmé par l'administrateur : choix du vendeur pour l'ouverture, car PayDunya a fermé ses inscriptions (constaté le 30 décembre 2026)
 - [ ] Achat dans l'environnement de test PayDunya : attend tes clés de test
 - [ ] Déploiement Vercel de prévisualisation : le webhook exige une adresse publique
 - [x] Commande, webhook, retour, rapprochement, livraison unique

@@ -171,9 +171,7 @@ test("un produit de sa création à son remboursement", async ({
   await page.getByRole("link", { name: /^CMD-/ }).click();
   await expect(page.getByText("Téléchargements : 1")).toBeVisible();
   await expectAccessible(page);
-  await page
-    .getByLabel("Le client a déjà été remboursé chez le prestataire.")
-    .check();
+  await page.getByLabel("Le client a déjà été remboursé.").check();
   await page.getByRole("button", { name: "Marquer comme remboursée" }).click();
   await expect(page.getByText("Payée → Remboursée")).toBeVisible();
   expect((await customer.request.get(href)).status()).toBe(404);

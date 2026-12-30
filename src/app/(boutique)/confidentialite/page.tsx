@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TextPage } from "@/components/ui/text-page";
+import { getPaymentTexts } from "@/lib/paiement/textes";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default function PrivacyPage() {
     <TextPage
       title="Confidentialité"
       description="Nous demandons le minimum pour vous vendre un fichier et vous le livrer. Nous ne vendons pas vos données et n’utilisons aucun outil publicitaire."
-      updated="29 décembre 2026"
+      updated="30 décembre 2026"
     >
       <section>
         <h2>Ce que nous collectons</h2>
@@ -54,7 +55,7 @@ export default function PrivacyPage() {
         <h2>Qui y a accès</h2>
         <p>Nous, et les services dont le site a besoin pour fonctionner :</p>
         <ul>
-          <li>PayDunya, pour le paiement ;</li>
+          <li>{getPaymentTexts().privacy}</li>
           <li>Supabase, pour la base de données et les fichiers ;</li>
           <li>Vercel, pour l’hébergement du site ;</li>
           <li>Resend, pour l’envoi des e-mails.</li>

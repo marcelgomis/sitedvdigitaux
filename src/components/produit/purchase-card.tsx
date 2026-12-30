@@ -6,13 +6,14 @@ import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/panel";
 import { Price } from "@/components/ui/price";
 import type { Product } from "@/lib/data/types";
+import { getPaymentTexts } from "@/lib/paiement/textes";
 import { discountPercent, formatFcfa } from "@/lib/prix";
 import { formats } from "./formats";
 import { Rating } from "./rating";
 
-const assurances = [
+const getAssurances = () => [
   "Téléchargement dès que le paiement est confirmé",
-  "Paiement par Wave, Orange Money ou carte",
+  `Paiement par ${getPaymentTexts().methods}`,
   "Pas besoin de créer un compte",
 ];
 
@@ -64,7 +65,7 @@ export function PurchaseCard({ product }: { product: Product }) {
         <AddToCartButton slug={product.slug} />
       </div>
       <ul className="space-y-2 text-sm">
-        {assurances.map((text) => (
+        {getAssurances().map((text) => (
           <li key={text} className="flex gap-2">
             <Check aria-hidden className="size-5 shrink-0 text-digital" />
             {text}

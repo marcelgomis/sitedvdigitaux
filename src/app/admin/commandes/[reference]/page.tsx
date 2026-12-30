@@ -10,12 +10,18 @@ import {
 } from "@/components/ui/order-status-badge";
 import { PageTitle } from "@/components/ui/page-title";
 import { Card } from "@/components/ui/panel";
-import { decideOrder, recheckOrder, resendReceipt } from "@/lib/admin/actions";
+import {
+  confirmOrderPayment,
+  decideOrder,
+  recheckOrder,
+  resendReceipt,
+} from "@/lib/admin/actions";
 import { getOrderDetails } from "@/lib/admin/commandes";
 import { AdminOnly } from "@/lib/auth/gates";
 import type { CurrentUser } from "@/lib/auth/session";
+import { awaitsConfirmation } from "@/lib/commandes/service";
 import { formatDateTime } from "@/lib/date";
-import { methodLabels } from "@/lib/paiement/labels";
+import { methodLabels, WHATSAPP } from "@/lib/paiement/labels";
 import { formatFcfa } from "@/lib/prix";
 
 export const metadata: Metadata = { title: "Commande" };
@@ -45,9 +51,10 @@ async function renderOrder(admin: CurrentUser, reference: string) {
   const order = await getOrderDetails(admin, reference);
   if (!order) notFound();
   const [payment] = order.payments;
-  const canRecheck = ["en_attente", "echouee", "expiree"].includes(
-    order.status,
-  );
+  const canConfirm = awaitsConfirmation(order.status, payment?.provider);
+  const canRecheck =
+    payment?.provider !== WHATSAPP &&
+    ["en_attente", "echouee", "expiree"].includes(order.status);
   const canRefund = order.status === "payee" || order.status === "a_verifier";
   const facts = [
     { label: "E-mail", value: order.email },
@@ -141,6 +148,23 @@ async function renderOrder(admin: CurrentUser, reference: string) {
 
       {/* La clé vide les messages quand l'état change. */}
       <div key={order.status} className="grid items-start gap-4 xl:grid-cols-2">
+        {canConfirm && (
+          <Card className="space-y-4">
+            <h2 className="text-xl font-bold">Confirmer le paiement</h2>
+            <p>
+              Ouvrez votre application {methodLabels[order.method]} et vérifiez
+              que {formatFcfa(order.total)} sont bien arrivés. Une capture
+              d’écran envoyée par le client ne suffit pas : elle peut être
+              fausse.
+            </p>
+            <ActionForm
+              action={confirmOrderPayment}
+              hidden={{ reference }}
+              confirm="J’ai vu l’argent arriver sur mon compte."
+              submitLabel="Confirmer et livrer"
+            />
+          </Card>
+        )}
         {canRecheck && (
           <Card className="space-y-4">
             <h2 className="text-xl font-bold">Vérifier le paiement</h2>
@@ -183,15 +207,14 @@ async function renderOrder(admin: CurrentUser, reference: string) {
           <Card className="space-y-4">
             <h2 className="text-xl font-bold">Noter un remboursement</h2>
             <p>
-              Remboursez d’abord le client chez le prestataire : ce bouton ne
-              renvoie pas l’argent. Il ferme l’accès aux fichiers, sans retour
-              possible.
+              Remboursez d’abord le client vous-même : ce bouton ne renvoie pas
+              l’argent. Il ferme l’accès aux fichiers, sans retour possible.
             </p>
             <ActionForm
               action={decideOrder}
               hidden={{ reference, status: "remboursee" }}
               variant="secondary"
-              confirm="Le client a déjà été remboursé chez le prestataire."
+              confirm="Le client a déjà été remboursé."
               submitLabel="Marquer comme remboursée"
             />
           </Card>

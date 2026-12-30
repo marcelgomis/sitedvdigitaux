@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { PageTitle } from "@/components/ui/page-title";
@@ -34,6 +35,15 @@ export default function TrackingPage({ searchParams }: PageProps<"/suivi">) {
             once
           />
         </Card>
+        <p>
+          Vous venez de commander sur cet appareil ?{" "}
+          <Link
+            href="/commande/retour"
+            className="font-medium underline underline-offset-4"
+          >
+            Ouvrir ma dernière commande
+          </Link>
+        </p>
       </div>
     </Panel>
   );

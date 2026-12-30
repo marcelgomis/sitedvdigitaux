@@ -63,5 +63,10 @@ export default defineConfig({
       CRON_SECRET: cronSecret,
       NODE_OPTIONS: "--import ./tests/e2e/paydunya/redirection.mjs",
     }),
+    // Paiement convenu sur WhatsApp, avec un faux numéro.
+    site(3103, {
+      PAYMENT_PROVIDER: "whatsapp",
+      SELLER_WHATSAPP: "+221770000000",
+    }),
   ],
 });

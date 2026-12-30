@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/page-title";
 import { Panel } from "@/components/ui/panel";
 import { QuestionList } from "@/components/ui/question-list";
-import { helpSections } from "@/lib/aide";
+import { getHelpSections } from "@/lib/aide";
 
 export const metadata: Metadata = {
   title: "Aide",
@@ -30,7 +30,7 @@ export default function HelpPage() {
             </Link>
           </div>
         </div>
-        {helpSections.map(({ title, questions }) => (
+        {getHelpSections().map(({ title, questions }) => (
           <section key={title} className="space-y-4">
             <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
             <QuestionList questions={questions} />
