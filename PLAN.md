@@ -344,7 +344,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 ### Phase 4 : authentification
 - [x] Inscription, confirmation, connexion, déconnexion, mot de passe oublié
 - [x] E-mails en français, prêts pour Resend
-- [ ] Envoi réel avec Resend : attend le nom de domaine
+- [ ] Envoi réel avec Resend : essai réussi vers l'adresse du vendeur le 30 décembre 2026, depuis le site d'essai ; l'envoi aux clients attend le nom de domaine
 - [x] `proxy.ts` et vérification dans chaque page protégée
 - [x] Rôle admin, fusion des favoris, rattachement des achats invités **après confirmation de l'e-mail**
 
