@@ -30,6 +30,8 @@ const title = `Produit de test ${code}`;
 const slug = `produit-de-test-${code}`;
 
 async function expectAccessible(page: Page) {
+  // Le titre arrive après le reste quand la page vient de se mettre à jour.
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 }

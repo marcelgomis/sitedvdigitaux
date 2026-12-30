@@ -5,6 +5,8 @@ import { parseEnv } from "@/lib/env";
 import { getPaymentProvider } from "@/lib/paiement";
 
 export const maxDuration = 60;
+/** Plus aucun reçu ne part ensuite : un envoi peut durer dix secondes. */
+const RECEIPTS_LIMIT = 48_000;
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
@@ -23,12 +25,18 @@ export async function GET(request: Request) {
     return new Response(null, { status: 401 });
   }
 
+  const start = Date.now();
   const provider = getPaymentProvider();
   const result = provider
     ? await reconcile({ store: orderStore, provider, onSettled })
     : { checked: 0, failed: 0 };
   const unsent = await orderStore.listUnsentReceipts(20);
-  for (const order of unsent) await notifyAbout(order);
+  let receipts = 0;
+  for (const order of unsent) {
+    if (Date.now() - start > RECEIPTS_LIMIT) break;
+    await notifyAbout(order);
+    receipts += 1;
+  }
   await orderStore.removeExpiredLinks();
-  return Response.json({ ...result, receipts: unsent.length });
+  return Response.json({ ...result, receipts });
 }

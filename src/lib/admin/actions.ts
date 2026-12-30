@@ -15,7 +15,13 @@ import { accessUrl } from "@/lib/commandes/recu";
 import { createAccessTokens, verifyOrder } from "@/lib/commandes/service";
 import { CATALOGUE_TAG } from "@/lib/data";
 import { messages } from "@/lib/email/messages";
-import { type FormState, invalid, text, UNAVAILABLE } from "@/lib/formulaire";
+import {
+  type FormState,
+  invalid,
+  text,
+  typedValues,
+  UNAVAILABLE,
+} from "@/lib/formulaire";
 import { getPaymentProvider } from "@/lib/paiement";
 import { unwrap } from "@/lib/supabase/clients";
 import { formatSize } from "@/lib/taille";
@@ -64,12 +70,7 @@ export async function saveProduct(
   formData: FormData,
 ): Promise<FormState> {
   const { client } = await requireAdmin("/admin/produits");
-  const values = Object.fromEntries(
-    [...formData].filter(
-      (entry): entry is [string, string] =>
-        typeof entry[1] === "string" && !entry[0].startsWith("$"),
-    ),
-  );
+  const values = typedValues(formData);
   const parsed = productSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
   const row = toRow(parsed.data);

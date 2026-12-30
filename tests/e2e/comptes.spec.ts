@@ -254,6 +254,53 @@ test("un lien de connexion piégé reste sur le site", async ({ page }) => {
   await expect(page).toHaveURL("/compte");
 });
 
+test("la déconnexion ferme la dernière commande de l'appareil", async ({
+  page,
+}) => {
+  const user = await account();
+  await signIn(page, user);
+  await buy(page, user.email);
+  await page.goto("/compte");
+  await signOut(page);
+  await expect(page).toHaveURL("/connexion");
+  await page.goto("/commande/retour");
+  await expect(
+    page.getByText("Aucune commande sur cet appareil"),
+  ).toBeVisible();
+});
+
+test("une session terminée ramène à la page après connexion", async ({
+  page,
+}) => {
+  const user = await account();
+  await signIn(page, user);
+  await page.goto("/compte/parametres");
+  await page.getByLabel("Nom").fill("Moussa");
+  await page.context().clearCookies();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page).toHaveURL("/connexion?suite=%2Fcompte%2Fparametres");
+  await fillSignIn(page, user);
+  await expect(page).toHaveURL("/compte/parametres");
+});
+
+test("une coupure de réseau garde la saisie, puis l'envoi réussit", async ({
+  page,
+  context,
+}) => {
+  await signIn(page, await account());
+  await page.goto("/compte/parametres");
+  await page.getByLabel("Nom").fill("Moussa");
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText(/^L’envoi n’a pas abouti/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByLabel("Nom")).toHaveValue("Moussa");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(
+    page.getByText("Vos informations sont enregistrées."),
+  ).toBeVisible();
+});
+
 test("les favoris suivent le compte", async ({ page, browser }) => {
   const user = await account();
   const heart = (target: Page) =>

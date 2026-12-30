@@ -4,6 +4,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { newEmail, waitForAccessLink } from "./comptes";
 
 async function expectAccessible(page: Page) {
+  // Le titre arrive après le reste quand la page vient de se mettre à jour.
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 }

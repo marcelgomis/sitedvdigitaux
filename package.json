@@ -19,6 +19,7 @@
     "test:supabase": "vitest run --config vitest.supabase.config.mts",
     "supabase": "npx --yes supabase@3.8.0",
     "db:types": "npm run -s supabase -- gen types --remote --schema public > src/lib/supabase/types.ts && prettier --write src/lib/supabase/types.ts",
+    "sauvegarde": "node scripts/sauvegarde.mjs",
     "db:seed": "vitest run tests/db/seed.test.ts -u"
   },
   "dependencies": {

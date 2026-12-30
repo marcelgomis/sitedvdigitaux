@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { z } from "zod";
+import { forgetOrder } from "@/lib/commandes";
 import { sendEmail } from "@/lib/email";
 import { messages } from "@/lib/email/messages";
 import { getSupabaseConfig, parseEnv } from "@/lib/env";
@@ -255,6 +256,7 @@ export async function signOut() {
   const result = await client?.auth.signOut({ scope: "local" });
   if (result?.error) console.error("Déconnexion incomplète", result.error);
   await clearMarker();
+  await forgetOrder();
   redirect("/connexion");
 }
 

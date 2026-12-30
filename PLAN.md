@@ -371,15 +371,27 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 **Terminé quand :** objectifs Lighthouse atteints, aucun texte provisoire, aucune affirmation inventée.
 
 ### Phase 7 : revue de bout en bout
-- [ ] Revue de code et revue de sécurité complètes
+- [x] Revue de code et revue de sécurité
 - [ ] Tous les parcours sur vrai téléphone, iPhone et Android, connexion lente
-- [ ] Coupure réseau, double clic, retour arrière, session expirée, paiement abandonné
-- [ ] Audit des dépendances, sauvegarde et restauration testées
+- [x] Coupure réseau, double clic, retour arrière, session expirée, paiement abandonné : testés dans un navigateur, avec le vrai code PayDunya relié à un faux serveur
+- [x] Audit des dépendances
+- [x] Sauvegarde et restauration testées sur une base d'essai
+- [ ] Première sauvegarde de la base de développement (demande `supabase login`)
+
+Défauts trouvés et corrigés :
+
+- une coupure de réseau remplaçait le formulaire par la page d'erreur et effaçait la saisie ;
+- après une déconnexion, la dernière commande restait ouverte sur l'appareil ;
+- des paiements impossibles à vérifier pouvaient bloquer le rattrapage des autres, et cette tâche pouvait dépasser sa durée permise ;
+- un appareil bloqué pouvait continuer à épuiser les essais d'une adresse e-mail ;
+- un caractère invisible dans la recherche affichait une erreur ;
+- la politique de contenu du navigateur ne limitait pas l'origine des scripts.
 
 **Terminé quand :** aucun défaut bloquant ou important ouvert.
 
 ### Phase 8 : mise en production
 - [ ] Supabase prod, migrations, variables Vercel, domaine, SPF/DKIM/DMARC
+- [ ] Sauvegardes régulières : `npm run sauvegarde` chaque semaine, ou offre payante de Supabase
 - [ ] Limites de connexion de Supabase : elles comptent l'adresse du serveur, pas celle du client ; à vérifier et ajuster
 - [ ] Clés de paiement réelles, saisies par toi
 - [ ] `SITE_INDEXABLE=true` le jour de l'ouverture, puis envoi du plan du site à Google

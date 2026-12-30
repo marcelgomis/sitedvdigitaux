@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { cronSecret, masterKey } from "./tests/e2e/paydunya/cles";
 
 // Les tests de compte créent et suppriment leurs clients avec ces clés.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -8,6 +9,20 @@ const isCI = Boolean(process.env.CI);
 const port = 3100;
 // En local, on utilise Edge, déjà présent sur Windows. La CI utilise Chromium.
 const channel = isCI ? undefined : "msedge";
+
+/** Site construit, démarré à part pour les tests. */
+const site = (port: number, env: Record<string, string>) => ({
+  command: `npm run start -- --port ${port}`,
+  url: `http://localhost:${port}`,
+  env: {
+    NEXT_PUBLIC_SITE_URL: `http://localhost:${port}`,
+    // Vides : aucun vrai e-mail ne part, ils sont écrits dans .emails.
+    RESEND_API_KEY: "",
+    EMAIL_FROM: "",
+    ...env,
+  },
+  reuseExistingServer: false,
+});
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -31,16 +46,22 @@ export default defineConfig({
     },
     { name: "ordinateur", use: { ...devices["Desktop Chrome"], channel } },
   ],
-  webServer: {
-    command: `npm run start -- --port ${port}`,
-    url: `http://localhost:${port}`,
-    env: {
-      NEXT_PUBLIC_SITE_URL: `http://localhost:${port}`,
-      PAYMENT_PROVIDER: "simulation",
-      // Vides : aucun vrai e-mail ne part, ils sont écrits dans .emails.
-      RESEND_API_KEY: "",
-      EMAIL_FROM: "",
+  webServer: [
+    site(port, { PAYMENT_PROVIDER: "simulation" }),
+    {
+      command: "node tests/e2e/paydunya/serveur.mjs",
+      url: "http://localhost:3102",
+      reuseExistingServer: false,
     },
-    reuseExistingServer: false,
-  },
+    // Le vrai code de paiement, relié à un faux PayDunya.
+    site(3101, {
+      PAYMENT_PROVIDER: "paydunya",
+      PAYDUNYA_MODE: "test",
+      PAYDUNYA_MASTER_KEY: masterKey,
+      PAYDUNYA_PRIVATE_KEY: "test_faux",
+      PAYDUNYA_TOKEN: "faux",
+      CRON_SECRET: cronSecret,
+      NODE_OPTIONS: "--import ./tests/e2e/paydunya/redirection.mjs",
+    }),
+  ],
 });

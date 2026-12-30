@@ -50,3 +50,6 @@ next-env.d.ts
 
 # e-mails de développement, avec des liens de connexion
 /.emails/
+
+# copies de la base : données des clients
+/sauvegardes/

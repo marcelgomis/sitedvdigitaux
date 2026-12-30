@@ -162,20 +162,31 @@ export async function handleNotification(
   return verifyOrder(order, "notification", dependencies);
 }
 
-/** Rattrape les notifications perdues. Une panne ne bloque pas les suivantes. */
+/**
+ * Rattrape les notifications perdues. Une panne ne bloque pas les suivantes, et
+ * plus aucune vérification ne commence après `timeLimit` : la tâche doit
+ * finir avant d'être coupée. Le reste passe la fois suivante.
+ */
 export async function reconcile(
   dependencies: PaymentDependencies,
-  limit = 40,
+  { limit = 200, timeLimit = 30_000 } = {},
 ): Promise<{ checked: number; failed: number }> {
   const { store, provider } = dependencies;
   const orders = await store.listToCheck(provider.name, limit);
+  const deadline = Date.now() + timeLimit;
+  let checked = 0;
   let failed = 0;
   const queue = [...orders];
   async function work() {
-    for (let order = queue.shift(); order; order = queue.shift()) {
+    while (Date.now() < deadline) {
+      const order = queue.shift();
+      if (!order) return;
+      checked += 1;
       try {
-        await verifyOrder(order, "rapprochement", dependencies);
+        // Avant la vérification : une commande qui échoue toujours passe
+        // derrière les autres au lieu de rester en tête.
         await store.markChecked(order.id);
+        await verifyOrder(order, "rapprochement", dependencies);
       } catch (error) {
         failed += 1;
         console.error(`Rapprochement impossible : ${order.reference}`, error);
@@ -183,7 +194,7 @@ export async function reconcile(
     }
   }
   await Promise.all(Array.from({ length: 5 }, work));
-  return { checked: orders.length, failed };
+  return { checked, failed };
 }
 
 /** Crée un lien d'accès par commande. Les jetons ne sont rendus qu'ici. */

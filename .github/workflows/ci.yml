@@ -66,6 +66,22 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Sauvegarder la base, l'effacer, la restaurer et comparer
+        run: |
+          # En cas d'échec, la fin du message s'affiche dans le résumé du test.
+          etape() {
+            echo "== $*"
+            "$@" > sortie.txt 2>&1 && return
+            cat sortie.txt
+            echo "::error title=Échec de $*::$(tail -c 900 sortie.txt | tr '\n' ' ')"
+            exit 1
+          }
+          etape npm run -s sauvegarde -- --local
+          mv sauvegardes/*.sql avant.sql
+          etape npm run -s supabase -- db reset --no-seed --yes
+          etape npm run -s supabase -- db query --file avant.sql --yes
+          etape npm run -s sauvegarde -- --local
+          etape cmp avant.sql sauvegardes/*.sql
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

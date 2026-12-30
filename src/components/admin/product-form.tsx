@@ -1,14 +1,15 @@
 "use client";
 
 import { CircleCheck, TriangleAlert } from "lucide-react";
-import { type ComponentProps, useActionState } from "react";
+import type { ComponentProps } from "react";
 import { formats } from "@/components/produit/formats";
 import { Button } from "@/components/ui/button";
 import { Field, type FieldOption } from "@/components/ui/field";
 import { Card } from "@/components/ui/panel";
+import { useFormAction } from "@/hooks/use-form-action";
 import { saveProduct } from "@/lib/admin/actions";
 import type { CoverTheme } from "@/lib/data/types";
-import type { FormState } from "@/lib/formulaire";
+import { type FormState, NOT_SENT } from "@/lib/formulaire";
 
 const themeLabels: Record<CoverTheme, string> = {
   foret: "Forêt",
@@ -31,7 +32,11 @@ type ProductFormProps = {
 const initialState: FormState = {};
 
 export function ProductForm({ categories, initial = {} }: ProductFormProps) {
-  const [state, submit, pending] = useActionState(saveProduct, initialState);
+  const [state, submit, pending] = useFormAction(
+    saveProduct,
+    initialState,
+    (values) => ({ error: NOT_SENT, values }),
+  );
   const values = state.values ?? initial;
   const message = pending ? undefined : (state.error ?? state.success);
 
