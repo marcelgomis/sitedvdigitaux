@@ -22,6 +22,7 @@ describe("parseProductQuery", () => {
 
   it("limite la longueur de la recherche", () => {
     expect(parseProductQuery({ q: "a".repeat(500) }).search).toHaveLength(80);
+    expect(parseProductQuery({ q: "bud\u0000get" }).search).toBe("bud get");
   });
 });
 

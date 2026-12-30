@@ -46,6 +46,22 @@ Ne jamais utiliser `--include-seed` sur la base de production : ces produits son
 
 Après une modification des tables, ajouter un fichier dans `supabase/migrations`, refaire l'étape 3, puis lancer `npm run db:types`.
 
+## Sauvegarde
+
+L'offre gratuite de Supabase ne sauvegarde pas la base. Une fois le projet relié (étapes 1 et 2 ci-dessus) :
+
+`npm run sauvegarde`
+
+La copie est écrite dans `sauvegardes`, ignoré par Git. Elle contient les données des clients : la garder dans un endroit privé, et aussi en dehors de cet ordinateur. Elle ne contient pas les fichiers vendus ni les images : garder les originaux.
+
+Pour restaurer, créer un projet Supabase neuf, le relier, puis :
+
+1. `npm run supabase -- db push --remote`, sans `--include-seed`
+2. `npm run supabase -- db query --remote --file sauvegardes/<fichier>.sql`
+3. Mettre les nouvelles valeurs `SUPABASE_*`, puis renvoyer images et fichiers depuis l'administration
+
+La restauration refuse une base qui contient déjà des données. Les tests de GitHub Actions sauvegardent, effacent et restaurent une vraie base à chaque envoi.
+
 ## Comptes et administration
 
 Les comptes demandent Supabase. À l'inscription, le client reçoit un lien, puis choisit son mot de passe.
@@ -79,5 +95,7 @@ Le site reste caché des moteurs de recherche tant que `SITE_INDEXABLE` ne vaut 
 | `npm test`                       | Tests unitaires et règles d'accès à la base |
 | `npm run test:supabase`          | Lecture et écriture sur un vrai Supabase    |
 | `npm run build`, puis `test:e2e` | Parcours dans un navigateur (Edge en local) |
+
+Les tests navigateur démarrent aussi le site avec le vrai code PayDunya, relié à un faux serveur PayDunya (`tests/e2e/paydunya`).
 
 Les mêmes vérifications tournent dans GitHub Actions à chaque envoi.

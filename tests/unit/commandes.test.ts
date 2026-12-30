@@ -226,6 +226,27 @@ describe("rapprochement", () => {
     expect(orders.get(order.id)?.status).toBe("expiree");
   });
 
+  it("une commande invérifiable ne bloque pas la file", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await placeOrder();
+    vi.mocked(provider.verifyPayment).mockRejectedValue(new Error("inconnue"));
+    await reconcile(dependencies(), { limit: 1 });
+    const [broken] = orders.keys();
+    await placeOrder();
+    const [next] = await store.listToCheck("test", 1);
+    expect(next.id).not.toBe(broken);
+    log.mockRestore();
+  });
+
+  it("s'arrête à temps et laisse le reste pour la fois suivante", async () => {
+    await placeOrder();
+    expect(await reconcile(dependencies(), { timeLimit: 0 })).toEqual({
+      checked: 0,
+      failed: 0,
+    });
+    expect(provider.verifyPayment).not.toHaveBeenCalled();
+  });
+
   it("une panne sur une commande n'arrête pas les autres", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     await placeOrder();

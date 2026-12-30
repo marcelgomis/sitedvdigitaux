@@ -88,6 +88,54 @@ test("un mot de passe ne part jamais dans l'adresse", async ({
   await context.close();
 });
 
+test("connexion lente : un achat envoyé avant la fin du chargement aboutit", async ({
+  page,
+}) => {
+  let release = () => {};
+  const sent = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await sent;
+    await route.continue().catch(() => {});
+  });
+  await page.goto("/commande?produit=budget-de-commerce", {
+    waitUntil: "commit",
+  });
+  await page.getByLabel("E-mail").fill("client@example.com");
+  await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
+  const leaving = page.waitForURL(/\/paiement-simule\//);
+  await page.getByRole("button", { name: /^Payer/ }).click();
+  release();
+  await leaving;
+});
+
+test("rien n'est bloqué par les règles de sécurité du navigateur", async ({
+  page,
+}) => {
+  const blocked: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) {
+      blocked.push(message.text());
+    }
+  });
+  const response = await page.goto("/");
+  const policy = response!.headers()["content-security-policy"];
+  expect(policy).toContain("default-src 'self'");
+  expect(policy).toContain("frame-ancestors 'none'");
+  for (const path of ["/produits", "/produits/budget-de-commerce", "/aide"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(blocked).toEqual([]);
+
+  // Un script d'un autre site ne se charge pas.
+  await page.evaluate(() => {
+    const script = document.createElement("script");
+    script.src = "https://pirate.example/vol.js";
+    document.head.append(script);
+  });
+  await expect.poll(() => blocked.length).toBe(1);
+});
+
 test("une recherche tapée avant la fin du chargement n'est pas perdue", async ({
   page,
 }) => {

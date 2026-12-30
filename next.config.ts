@@ -6,10 +6,32 @@ const isLocalSupabase =
   SUPABASE_URL !== undefined &&
   ["127.0.0.1", "localhost"].includes(new URL(SUPABASE_URL).hostname);
 
+const supabaseOrigin = SUPABASE_URL ? new URL(SUPABASE_URL).origin : "";
+const isDev = process.env.NODE_ENV === "development";
+
+/*
+ * Rien ne se charge depuis un autre site, sauf les fichiers de notre base.
+ * « unsafe-inline » reste nécessaire : Next.js place des scripts dans des pages
+ * gardées en cache, où un code unique par visite est impossible.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabaseOrigin}`,
+  `connect-src 'self' ${supabaseOrigin}`,
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+]
+  .map((rule) => rule.trim())
+  .join("; ");
+
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+    value: contentSecurityPolicy,
   },
   {
     key: "Strict-Transport-Security",

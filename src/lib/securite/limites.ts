@@ -32,21 +32,22 @@ export async function allowAttempt(
   const forwarded = (await headers()).get("x-forwarded-for") ?? "";
   const values = { ip: forwarded.split(",")[0].trim(), email };
 
-  const results = await Promise.all(
-    Object.entries(limits[action]).map(async ([kind, [max, seconds]]) => {
-      const value = values[kind as "ip" | "email"] ?? "";
-      // Une empreinte à clé : la table ne révèle ni adresse ni e-mail.
-      const key = createHmac("sha256", secretKey)
-        .update(`${action}:${kind}:${value}`)
-        .digest("hex");
-      return unwrap(
-        await client.rpc("hit_rate_limit", {
-          limit_key: key,
-          max_hits: max,
-          window_seconds: seconds,
-        }),
-      );
-    }),
-  );
-  return results.every(Boolean);
+  // L'un après l'autre : un appareil bloqué n'épuise pas les essais de l'e-mail
+  // d'un autre, et deux compteurs périmés ne se bloquent pas dans la base.
+  for (const [kind, [max, seconds]] of Object.entries(limits[action])) {
+    const value = values[kind as "ip" | "email"] ?? "";
+    // Une empreinte à clé : la table ne révèle ni adresse ni e-mail.
+    const key = createHmac("sha256", secretKey)
+      .update(`${action}:${kind}:${value}`)
+      .digest("hex");
+    const isAllowed = unwrap(
+      await client.rpc("hit_rate_limit", {
+        limit_key: key,
+        max_hits: max,
+        window_seconds: seconds,
+      }),
+    );
+    if (!isAllowed) return false;
+  }
+  return true;
 }

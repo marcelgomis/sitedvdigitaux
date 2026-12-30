@@ -42,13 +42,13 @@ const supabaseBase = `
 export type Role = "anon" | "authenticated" | "service_role";
 
 /** Postgres embarqué, avec les vraies migrations et les données de départ. */
-export async function createDatabase() {
+export async function createDatabase({ seed = true } = {}) {
   const db = await PGlite.create({ extensions: { unaccent } });
   await db.exec(supabaseBase);
   for (const file of readdirSync("supabase/migrations").sort()) {
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
   }
-  await db.exec(readFileSync("supabase/seed.sql", "utf8"));
+  if (seed) await db.exec(readFileSync("supabase/seed.sql", "utf8"));
 
   /** Exécute une requête avec les droits d'un rôle, puis annule tout. */
   async function as<T = Record<string, unknown>>(

@@ -1,8 +1,9 @@
 "use client";
 
 import { CircleCheck, TriangleAlert } from "lucide-react";
-import { type ComponentProps, useActionState } from "react";
-import type { FormState } from "@/lib/formulaire";
+import type { ComponentProps } from "react";
+import { useFormAction } from "@/hooks/use-form-action";
+import { type FormState, NOT_SENT } from "@/lib/formulaire";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { Field } from "./field";
@@ -46,7 +47,11 @@ export function ActionForm({
   once,
   confirm,
 }: ActionFormProps) {
-  const [state, submit, pending] = useActionState(action, initialState);
+  const [state, submit, pending] = useFormAction(
+    action,
+    initialState,
+    (values) => ({ error: NOT_SENT, values }),
+  );
   const message = pending ? undefined : (state.error ?? state.success);
   const isDone = once && Boolean(state.success);
   const Icon = state.error ? TriangleAlert : CircleCheck;

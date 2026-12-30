@@ -46,7 +46,11 @@ const positiveInteger = (value: string | undefined) => {
 export function parseProductQuery(params: RawParams): ProductQuery {
   const sort = all(params.tri)[0];
   return {
-    search: (all(params.q)[0] ?? "").trim().slice(0, 80),
+    // Sans caractère invisible : la base refuse par exemple le caractère nul.
+    search: (all(params.q)[0] ?? "")
+      .replace(/\p{Cc}/gu, " ")
+      .trim()
+      .slice(0, 80),
     formats: productFormats.filter((format) =>
       all(params.format).includes(format),
     ),

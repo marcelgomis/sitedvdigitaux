@@ -2,12 +2,14 @@
 
 import { Lock, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Card } from "@/components/ui/panel";
+import { useFormAction } from "@/hooks/use-form-action";
 import { type CheckoutState, startCheckout } from "@/lib/commandes/actions";
 import type { Product } from "@/lib/data/types";
+import { NOT_SENT } from "@/lib/formulaire";
 import { formatFcfa } from "@/lib/prix";
 import { OrderSummary } from "./order-summary";
 
@@ -24,7 +26,14 @@ const methods = [
 const initialState: CheckoutState = {};
 
 export function CheckoutForm({ items }: { items: Product[] }) {
-  const [state, submit, pending] = useActionState(startCheckout, initialState);
+  const [state, submit, pending] = useFormAction(
+    startCheckout,
+    initialState,
+    ({ email = "", phone = "", method = "" }) => ({
+      message: `${NOT_SENT} Aucun montant n’a été débité.`,
+      values: { email, phone, method },
+    }),
+  );
   const [email, setEmail] = useState("");
   const total = items.reduce((sum, { price }) => sum + price, 0);
   const method = state.values?.method || "wave";

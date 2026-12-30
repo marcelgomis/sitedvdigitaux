@@ -68,6 +68,11 @@ export async function rememberOrder(token: string) {
   });
 }
 
+/** À la déconnexion : l'ordinateur peut servir à quelqu'un d'autre. */
+export async function forgetOrder() {
+  (await cookies()).delete(COOKIE);
+}
+
 /** Dernière commande passée ou ouverte sur cet appareil. */
 export async function getCurrentOrder(): Promise<StoredOrder | undefined> {
   const token = (await cookies()).get(COOKIE)?.value;
