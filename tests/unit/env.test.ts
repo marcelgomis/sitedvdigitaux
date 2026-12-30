@@ -10,7 +10,14 @@ const email = {
   RESEND_API_KEY: "re_test",
   EMAIL_FROM: "Boutique <bonjour@exemple.sn>",
 };
+const seller = {
+  SELLER_NAME: "Boutique Exemple",
+  SELLER_ADDRESS: "1 rue Exemple, Dakar",
+  SELLER_EMAIL: "bonjour@exemple.sn",
+  SELLER_PHONE: "77 000 00 00",
+};
 const production = {
+  ...seller,
   VERCEL_ENV: "production",
   NEXT_PUBLIC_SITE_URL: "https://exemple.sn",
 };
@@ -29,6 +36,17 @@ describe("parseEnv", () => {
     expect(() =>
       parseEnv({ ...production, ...supabase, ...email }),
     ).not.toThrow();
+  });
+
+  it("exige l'identité du vendeur en production", () => {
+    for (const key of Object.keys(seller)) {
+      expect(() =>
+        parseEnv({ ...production, ...supabase, ...email, [key]: "" }),
+      ).toThrow(new RegExp(key));
+    }
+    expect(() => parseEnv({ SELLER_WHATSAPP: "77 000 00 00" })).toThrow(
+      /SELLER_WHATSAPP/,
+    );
   });
 
   it("refuse le faux paiement en production", () => {

@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/mise-en-page/json-ld";
 import { Breadcrumb } from "@/components/mise-en-page/breadcrumb";
 import { ProductCover } from "@/components/produit/product-cover";
 import { ProductGallery } from "@/components/produit/product-gallery";
@@ -11,9 +12,12 @@ import { Card, Panel } from "@/components/ui/panel";
 import { catalogue } from "@/lib/data";
 import type { Product, Review } from "@/lib/data/types";
 import { formatDate } from "@/lib/date";
+import { productData } from "@/lib/referencement";
 
 export async function generateStaticParams() {
-  return (await catalogue.listProductSlugs()).map((slug) => ({ slug }));
+  const slugs = await catalogue.listProductSlugs();
+  // Next.js refuse une liste vide : une boutique sans produit affiche une 404.
+  return (slugs.length > 0 ? slugs : ["aucun"]).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -36,6 +40,7 @@ export default async function ProductPage({
 
   return (
     <Panel className="space-y-8">
+      <JsonLd data={productData(product, reviews.length > 0)} />
       <div className="space-y-3">
         <Breadcrumb
           items={[
@@ -88,12 +93,14 @@ export default async function ProductPage({
         </div>
       </div>
 
-      <section aria-labelledby="similaires" className="space-y-4">
-        <h2 id="similaires" className="text-2xl font-bold tracking-tight">
-          À voir aussi
-        </h2>
-        <ProductGrid products={related} headingLevel="h3" />
-      </section>
+      {related.length > 0 && (
+        <section aria-labelledby="similaires" className="space-y-4">
+          <h2 id="similaires" className="text-2xl font-bold tracking-tight">
+            À voir aussi
+          </h2>
+          <ProductGrid products={related} headingLevel="h3" />
+        </section>
+      )}
       <StickyBuyBar product={product} />
     </Panel>
   );

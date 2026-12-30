@@ -1,5 +1,9 @@
-/** À retirer quand les vrais produits seront en ligne (phase 6). */
+import { parseEnv } from "@/lib/env";
+
+/** Visible tant que les paiements ne sont pas réels. */
 export function DemoBanner() {
+  const { PAYMENT_PROVIDER, PAYDUNYA_MODE } = parseEnv(process.env);
+  if (PAYMENT_PROVIDER === "paydunya" && PAYDUNYA_MODE === "live") return null;
   return (
     <aside
       aria-label="Information"

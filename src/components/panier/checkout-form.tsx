@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -113,6 +114,24 @@ export function CheckoutForm({ items }: { items: Product[] }) {
             <Lock aria-hidden className="size-5" />
             {pending ? "Un instant…" : `Payer ${formatFcfa(total)}`}
           </Button>
+          <p className="text-sm text-ink-muted">
+            En payant, vous acceptez les{" "}
+            <Link
+              href="/conditions-de-vente"
+              className="font-medium text-ink underline underline-offset-4"
+            >
+              conditions de vente
+            </Link>
+            . Vous pouvez demander un{" "}
+            <Link
+              href="/remboursements"
+              className="font-medium text-ink underline underline-offset-4"
+            >
+              remboursement
+            </Link>{" "}
+            pendant sept jours ouvrables si vous n’avez pas téléchargé vos
+            fichiers.
+          </p>
           <p className="text-sm text-ink-muted">
             Le paiement se fait sur la page sécurisée du prestataire. Nous ne
             voyons jamais votre code secret.

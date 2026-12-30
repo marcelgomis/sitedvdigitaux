@@ -21,6 +21,12 @@ const paths = [
   "/commande?produit=vendre-sur-whatsapp",
   "/commande/retour",
   "/suivi",
+  "/aide",
+  "/contact",
+  "/conditions-de-vente",
+  "/remboursements",
+  "/confidentialite",
+  "/mentions-legales",
   "/connexion",
   "/inscription",
   "/mot-de-passe-oublie",
@@ -73,6 +79,8 @@ const adminPaths = [
   "/admin",
   "/admin/produits",
   "/admin/produits/nouveau",
+  "/admin/rayons",
+  "/admin/rayons/nouveau",
   "/admin/commandes",
   "/admin/avis",
 ];
@@ -176,4 +184,51 @@ test("les en-têtes de sécurité sont présents", async ({ request }) => {
     "frame-ancestors 'none'",
   );
   expect(headers["x-powered-by"]).toBeUndefined();
+});
+
+test("un lien partagé montre l'image et le prix du produit", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "identique sur ordinateur");
+  const meta = (name: string) =>
+    page.locator(`meta[property="${name}"]`).first().getAttribute("content");
+
+  await page.goto("/produits/vendre-sur-whatsapp?origine=test");
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
+  expect(await meta("og:title")).toContain(title);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/produits\/vendre-sur-whatsapp$/,
+  );
+  const product = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent())!,
+  );
+  expect(product).toMatchObject({
+    "@type": "Product",
+    name: title,
+    offers: { priceCurrency: "XOF" },
+  });
+
+  for (const path of ["/produits/vendre-sur-whatsapp", "/", "/aide"]) {
+    await page.goto(path);
+    const { pathname, search } = new URL((await meta("og:image"))!);
+    const image = await request.get(pathname + search);
+    expect(image.headers()["content-type"]).toBe("image/png");
+    // WhatsApp ignore les images trop lourdes.
+    expect((await image.body()).length).toBeLessThan(300_000);
+  }
+});
+
+test("le plan du site liste les pages publiques seulement", async ({
+  request,
+}) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/produits/vendre-sur-whatsapp</loc>");
+  expect(sitemap).toContain("/categories/creation</loc>");
+  expect(sitemap).not.toMatch(/\/(admin|compte|panier|commande)/);
+
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toContain("/sitemap.xml");
 });

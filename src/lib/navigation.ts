@@ -2,6 +2,7 @@ import {
   Compass,
   Heart,
   House,
+  LifeBuoy,
   type LucideIcon,
   PackageSearch,
   ShoppingBag,
@@ -14,6 +15,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon };
 export const discoverNav: NavItem[] = [
   { href: "/", label: "Accueil", icon: House },
   { href: "/produits", label: "Explorer", icon: Compass },
+  { href: "/aide", label: "Aide", icon: LifeBuoy },
 ];
 
 export const personalNav: NavItem[] = [
@@ -24,7 +26,8 @@ export const personalNav: NavItem[] = [
 ];
 
 export const tabNav: NavItem[] = [
-  ...discoverNav,
+  { href: "/", label: "Accueil", icon: House },
+  { href: "/produits", label: "Explorer", icon: Compass },
   { href: "/panier", label: "Panier", icon: ShoppingCart },
   { href: "/favoris", label: "Favoris", icon: Heart },
   { href: "/compte", label: "Compte", icon: UserRound },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ProductForm } from "@/components/admin/product-form";
 import { Breadcrumb } from "@/components/mise-en-page/breadcrumb";
 import { PageTitle } from "@/components/ui/page-title";
@@ -26,7 +27,20 @@ async function renderNewProduct(admin: CurrentUser) {
         title="Nouveau produit"
         description="Il reste invisible : vous enverrez ses fichiers à l’étape suivante, puis vous le mettrez en vente."
       />
-      <ProductForm categories={categories} />
+      {categories.length > 0 ? (
+        <ProductForm categories={categories} />
+      ) : (
+        <p>
+          Un produit se range dans un rayon.{" "}
+          <Link
+            href="/admin/rayons/nouveau"
+            className="font-medium underline underline-offset-4"
+          >
+            Créez d’abord un rayon
+          </Link>
+          .
+        </p>
+      )}
     </>
   );
 }

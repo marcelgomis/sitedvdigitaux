@@ -87,3 +87,29 @@ test("un mot de passe ne part jamais dans l'adresse", async ({
   expect(await response.text()).toMatch(/<form[^>]*method="POST"/i);
   await context.close();
 });
+
+test("une recherche tapée avant la fin du chargement n'est pas perdue", async ({
+  page,
+}) => {
+  let release = () => {};
+  const typed = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await typed;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const search = page.getByRole("searchbox", { name: "Rechercher un produit" });
+  // Avant l'arrivée des styles, les champs mobile et ordinateur coexistent.
+  await expect(search).toHaveCount(1);
+  await search.fill("whatsapp");
+  release();
+  await page.waitForLoadState("networkidle");
+  await expect(search).toHaveValue("whatsapp");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/produits?q=whatsapp");
+
+  // Le champ suit ensuite l'adresse.
+  await expect(search).toHaveValue("whatsapp");
+  await page.goBack();
+  await expect(search).toHaveValue("");
+});
