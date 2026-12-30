@@ -373,7 +373,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 7 : revue de bout en bout
 - [x] Revue de code et revue de sécurité
-- [ ] Tous les parcours sur vrai téléphone, iPhone et Android, connexion lente (achat fictif réussi sur iPhone, sur le site d'essai ; restent Android et la connexion lente)
+- [ ] Tous les parcours sur vrai téléphone, iPhone et Android, connexion lente (sur le site d'essai, commande et ouverture de WhatsApp réussies sur iPhone, essai fait aussi sur Android le 30 décembre 2026 ; restent l'inscription obligatoire sur téléphone et la connexion lente)
 - [x] Coupure réseau, double clic, retour arrière, session expirée, paiement abandonné : testés dans un navigateur, avec le vrai code PayDunya relié à un faux serveur
 - [x] Audit des dépendances
 - [x] Sauvegarde et restauration testées sur une base d'essai
