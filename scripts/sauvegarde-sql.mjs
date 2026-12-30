@@ -58,7 +58,8 @@ begin
     raise exception 'Cette base contient déjà des données : rien n''a été restauré';
   end if;
   -- Les déclencheurs ont déjà agi sur ces données : ils ne recommencent pas.
-  perform set_config('session_replication_role', 'replica', true);
+  -- Supabase permet ce réglage avec SET, mais le refuse avec set_config().
+  set local session_replication_role = replica;
   foreach cible in array array[${tables.map(quote).join(", ")}] loop
     -- Une colonne ajoutée depuis la sauvegarde garde sa valeur par défaut.
     select string_agg(quote_ident(attname), ', ') into colonnes
