@@ -4,6 +4,14 @@ import { canUseAccounts, newEmail, signIn, waitForAccessLink } from "./comptes";
 
 test.use({ baseURL: "http://localhost:3103" });
 
+/** Un texte différent entre la construction et l'affichage est une erreur. */
+const errors: string[] = [];
+test.beforeEach(({ page }) => {
+  errors.length = 0;
+  page.on("pageerror", ({ message }) => errors.push(message));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
 /** Passe commande, et rend la référence écrite dans le message WhatsApp. */
 async function order(page: Page, email: string) {
   await page.goto("/commande?produit=budget-de-commerce");

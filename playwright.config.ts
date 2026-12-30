@@ -63,10 +63,16 @@ export default defineConfig({
       CRON_SECRET: cronSecret,
       NODE_OPTIONS: "--import ./tests/e2e/paydunya/redirection.mjs",
     }),
-    // Paiement convenu sur WhatsApp, avec un faux numéro.
-    site(3103, {
-      PAYMENT_PROVIDER: "whatsapp",
-      SELLER_WHATSAPP: "+221770000000",
-    }),
+    // Paiement convenu sur WhatsApp, avec un faux numéro. Les textes sont fixés
+    // à la construction : ce site a donc la sienne, comme sur Vercel.
+    {
+      ...site(3103, {
+        PAYMENT_PROVIDER: "whatsapp",
+        SELLER_WHATSAPP: "+221770000000",
+        NEXT_DIST_DIR: ".next-whatsapp",
+      }),
+      command: "npm run build && npm run start -- --port 3103",
+      timeout: 180_000,
+    },
   ],
 });
