@@ -146,6 +146,10 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   const filled = Object.fromEntries(
     Object.entries(source).filter(([, value]) => value !== ""),
   );
+  // Version d'essai sur Vercel : son adresse dépend de la branche.
+  if (filled.VERCEL_ENV === "preview" && filled.VERCEL_BRANCH_URL) {
+    filled.NEXT_PUBLIC_SITE_URL ??= `https://${filled.VERCEL_BRANCH_URL}`;
+  }
   const result = schema.safeParse(filled);
   if (!result.success) {
     const details = result.error.issues

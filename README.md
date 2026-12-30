@@ -85,6 +85,35 @@ Les pages légales et la page de contact lisent les variables `SELLER_*` de `.en
 
 Le site reste caché des moteurs de recherche tant que `SITE_INDEXABLE` ne vaut pas `true`.
 
+## Mise en ligne
+
+### Version d'essai
+
+Sur Vercel, chaque branche autre que `main` reçoit sa propre adresse, réservée par défaut au propriétaire du compte. Pour l'ouvrir à un téléphone ou à PayDunya, ajouter cette seule adresse dans Settings, Deployment Protection, « Deployment Protection Exceptions ».
+
+Variables, à cocher pour « Preview » seulement : les trois `SUPABASE_*` de la base de développement et `PAYMENT_PROVIDER=simulation`, puis PayDunya avec ses clés de test. Laisser `NEXT_PUBLIC_SITE_URL` vide.
+
+### Vrai site
+
+Le site refuse de se construire en production s'il manque une valeur importante : `main` reste donc en échec sur Vercel jusqu'à l'ouverture. C'est voulu.
+
+1. Offre Vercel Pro : l'offre gratuite est réservée à un usage non commercial.
+2. Un projet Supabase neuf, à Paris, séparé de celui de développement. Le relier, puis `npm run supabase -- db push --remote`, sans `--include-seed`.
+3. Nom de domaine relié à Vercel, et vérifié chez Resend (SPF, DKIM, DMARC).
+4. Variables « Production » : toutes celles de `.env.example`, avec `PAYMENT_PROVIDER=paydunya` et `PAYDUNYA_MODE=live`.
+5. Compte du vendeur créé sur le site, puis ajouté aux administrateurs. Jamais le compte de test.
+6. Rayons, produits et fichiers ajoutés depuis l'administration.
+7. Un achat réel à petit prix, vérifié jusqu'au compte marchand, puis remboursé.
+8. `SITE_INDEXABLE=true`, puis envoi de `/sitemap.xml` à Google.
+
+Supabase compte les connexions par adresse de serveur : 150 connexions et 30 liens d'e-mail par 5 minutes pour toute la boutique. C'est assez pour ouvrir. Avec plus de trafic, activer « IP address forwarding » demandera une modification du code.
+
+### Revenir en arrière
+
+1. **Le site a un défaut après une mise en ligne :** dans Vercel, ouvrir le projet, puis « Instant Rollback » sur la version précédente. Aucune donnée n'est touchée, mais les variables modifiées depuis ne changent pas.
+2. **Il faut arrêter les ventes :** retirer les produits de la vente dans l'administration. Les clients gardent leurs achats.
+3. **La base est abîmée :** suivre « Sauvegarde ». Faire une sauvegarde avant chaque modification des tables.
+
 ## Vérifier
 
 | Commande                         | Vérifie                                     |

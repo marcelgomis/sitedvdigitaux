@@ -31,6 +31,23 @@ describe("parseEnv", () => {
     );
   });
 
+  it("prend l'adresse de la branche sur une version d'essai Vercel", () => {
+    const branch = { VERCEL_BRANCH_URL: "essai-git-branche.vercel.app" };
+    const url = (extra: Record<string, string>) =>
+      parseEnv({ ...branch, ...extra }).NEXT_PUBLIC_SITE_URL;
+    expect(url({ VERCEL_ENV: "preview" })).toBe(
+      "https://essai-git-branche.vercel.app",
+    );
+    const chosen = "https://exemple.sn";
+    expect(url({ VERCEL_ENV: "preview", NEXT_PUBLIC_SITE_URL: chosen })).toBe(
+      chosen,
+    );
+    // En production, l'adresse doit être donnée.
+    expect(() => url({ VERCEL_ENV: "production" })).toThrow(
+      /NEXT_PUBLIC_SITE_URL/,
+    );
+  });
+
   it("exige https en production", () => {
     expect(() => parseEnv({ VERCEL_ENV: "production" })).toThrow(/https/);
     expect(() =>
