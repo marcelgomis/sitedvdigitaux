@@ -14,10 +14,11 @@ import { ProductGrid } from "@/components/produit/product-grid";
 import { buttonClass } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { QuestionList } from "@/components/ui/question-list";
-import { mainQuestions } from "@/lib/aide";
+import { getMainQuestions } from "@/lib/aide";
 import { catalogue } from "@/lib/data";
 import { defaultQuery } from "@/lib/data/query";
 import type { Category, Product } from "@/lib/data/types";
+import { getPaymentTexts } from "@/lib/paiement/textes";
 import { organizationData } from "@/lib/referencement";
 
 export const metadata: Metadata = {
@@ -63,7 +64,7 @@ export default async function HomePage() {
         )}
         <Guarantees />
         <Section id="questions" title="Questions fréquentes" href="/aide">
-          <QuestionList questions={mainQuestions} />
+          <QuestionList questions={getMainQuestions()} />
         </Section>
       </Panel>
     </div>
@@ -78,8 +79,8 @@ function Hero({ products }: { products: Product[] }) {
           Des guides, formations et modèles prêts à télécharger
         </h1>
         <p className="max-w-md text-lg text-zinc-300">
-          Payez avec Wave, Orange Money ou votre carte. Votre fichier est
-          disponible dès que le paiement est confirmé, sans créer de compte.
+          {getPaymentTexts().intro} Votre fichier est disponible dès que le
+          paiement est confirmé, sans créer de compte.
         </p>
         <Link href="/produits" className={buttonClass("primary", "px-8")}>
           Voir les produits
@@ -181,14 +182,14 @@ function Categories({ categories }: { categories: Category[] }) {
   );
 }
 
-const steps = [
+const getSteps = () => [
   {
     title: "Choisissez",
     text: "Le contenu, le format et la taille du fichier sont indiqués sur chaque fiche.",
   },
   {
     title: "Payez",
-    text: "Indiquez votre e-mail et votre téléphone, puis validez sur la page de paiement.",
+    text: getPaymentTexts().step,
   },
   {
     title: "Téléchargez",
@@ -200,7 +201,7 @@ function Steps() {
   return (
     <Section id="etapes" title="Comment ça marche">
       <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
-        {steps.map(({ title, text }, index) => (
+        {getSteps().map(({ title, text }, index) => (
           <li key={title} className="flex gap-4 md:block md:space-y-3">
             <span
               aria-hidden
@@ -219,11 +220,15 @@ function Steps() {
   );
 }
 
-const guarantees: { icon: LucideIcon; title: string; text: string }[] = [
+const getGuarantees = (): {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+}[] => [
   {
     icon: ShieldCheck,
     title: "Code secret jamais demandé",
-    text: "Vous payez sur la page du prestataire. Nous ne voyons ni votre code, ni le numéro de votre carte.",
+    text: getPaymentTexts().secret,
   },
   {
     icon: RotateCcw,
@@ -241,7 +246,7 @@ function Guarantees() {
   return (
     <Section id="garanties" title="Acheter sans crainte">
       <ul className="grid gap-3 md:grid-cols-3">
-        {guarantees.map(({ icon: Icon, title, text }) => (
+        {getGuarantees().map(({ icon: Icon, title, text }) => (
           <li key={title} className="space-y-3 rounded-card bg-canvas p-5">
             <Icon aria-hidden className="size-6 text-brand" />
             <h3 className="font-semibold">{title}</h3>

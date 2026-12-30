@@ -3,6 +3,7 @@ import { parseEnv } from "@/lib/env";
 import { createPaydunya } from "./paydunya";
 import { simulation } from "./simulation";
 import type { PaymentProvider } from "./types";
+import { whatsapp } from "./whatsapp";
 
 /**
  * Prestataire actif, ou undefined si aucun n'est configuré.
@@ -23,6 +24,7 @@ export function getPaymentProvider(
       siteUrl: new URL(env.NEXT_PUBLIC_SITE_URL).origin,
     });
   }
+  if (env.PAYMENT_PROVIDER === "whatsapp") return whatsapp;
   const isSimulated =
     env.PAYMENT_PROVIDER === "simulation" ||
     (env.NODE_ENV === "development" && env.VERCEL_ENV === undefined);

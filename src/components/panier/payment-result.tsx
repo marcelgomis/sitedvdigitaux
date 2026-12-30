@@ -3,6 +3,7 @@ import {
   CircleX,
   Loader,
   type LucideIcon,
+  MessageCircle,
   TriangleAlert,
 } from "lucide-react";
 import Link from "next/link";
@@ -10,7 +11,9 @@ import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import type { StoredOrder } from "@/lib/commandes/types";
 import type { OrderStatus } from "@/lib/data/types";
+import { WHATSAPP } from "@/lib/paiement/labels";
 import { formatFcfa } from "@/lib/prix";
+import { getOrderWhatsappUrl } from "@/lib/vendeur";
 import { ClearPurchased, RefreshWhilePending } from "./after-payment";
 import { DownloadList } from "./download-list";
 
@@ -56,9 +59,18 @@ const views: Record<OrderStatus, View> = {
   },
 };
 
+const toPayOnWhatsapp: View = {
+  icon: MessageCircle,
+  title: "Payez votre commande sur WhatsApp",
+  text: "Envoyez-nous le message déjà préparé : nous vous répondons avec les instructions. Vos fichiers s’afficheront ici dès que nous aurons reçu l’argent.",
+  className: "bg-emerald-100 text-emerald-900",
+};
+
 export function PaymentResult({ order }: { order: StoredOrder }) {
-  const { icon: Icon, title, text, className } = views[order.status];
   const pending = order.status === "en_attente";
+  const onWhatsapp = pending && order.payment.provider === WHATSAPP;
+  const view = onWhatsapp ? toPayOnWhatsapp : views[order.status];
+  const { icon: Icon, title, text, className } = view;
   const canRetry = order.status === "echouee" || order.status === "expiree";
   const retryHref =
     order.items.length === 1
@@ -78,6 +90,7 @@ export function PaymentResult({ order }: { order: StoredOrder }) {
           className={cn(
             "size-9",
             pending &&
+              !onWhatsapp &&
               "motion-safe:animate-spin motion-safe:[animation-duration:3s]",
           )}
         />
@@ -95,13 +108,29 @@ export function PaymentResult({ order }: { order: StoredOrder }) {
           <ClearPurchased slugs={order.items.map(({ slug }) => slug)} />
         </>
       )}
-      {pending && (
+      {pending && <RefreshWhilePending />}
+      {onWhatsapp && (
         <>
-          <RefreshWhilePending />
-          <a href={order.payment.redirectUrl} className={buttonClass()}>
-            Reprendre le paiement
+          <a
+            href={getOrderWhatsappUrl(order) ?? "/contact"}
+            target="_blank"
+            rel="noopener"
+            className={buttonClass()}
+          >
+            <MessageCircle aria-hidden className="size-5" />
+            Écrire sur WhatsApp
           </a>
+          <p className="rounded-2xl bg-canvas p-4 text-sm">
+            N’envoyez jamais votre code secret Wave ou Orange Money, même à
+            nous. Pour revenir ici plus tard, ouvrez « Suivi de commande » sur
+            cet appareil.
+          </p>
         </>
+      )}
+      {pending && !onWhatsapp && (
+        <a href={order.payment.redirectUrl} className={buttonClass()}>
+          Reprendre le paiement
+        </a>
       )}
       {canRetry && (
         <Link href={retryHref} className={buttonClass()}>

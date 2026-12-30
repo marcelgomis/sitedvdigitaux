@@ -68,7 +68,7 @@ function build({
 ${list && `<ul style="padding-left:20px">${list}</ul>`}
 ${actions.map(button).join("\n")}
 <p style="font-size:14px;color:#525252">${escapeHtml(note)}</p>
-<p style="font-size:14px;color:#525252">Si un bouton ne marche pas, copiez son adresse dans votre navigateur :${links}</p>
+${links && `<p style="font-size:14px;color:#525252">Si un bouton ne marche pas, copiez son adresse dans votre navigateur :${links}</p>`}
 </div>
 </body>
 </html>`,
@@ -128,5 +128,14 @@ export const messages = {
       intro: `Le montant reçu pour la commande ${reference} ne correspond pas aux ${formatFcfa(total)} attendus. Rien n’a été livré.`,
       actions: [{ label: "Voir les paiements à vérifier", link }],
       note: "Comparez avec votre compte chez le prestataire, puis validez ou remboursez la commande.",
+    }),
+  /** Pour le vendeur. */
+  panne: (route: string, digest?: string) =>
+    build({
+      subject: `Une page de ${site.name} ne fonctionne pas`,
+      intro: `Une erreur est survenue sur le site, à l’emplacement ${route}.`,
+      details: digest ? [`Code de l’erreur : ${digest}`] : undefined,
+      actions: [],
+      note: "Le détail est dans Vercel, rubrique « Logs ». Les autres erreurs de l’heure qui suit ne sont pas signalées par e-mail.",
     }),
 };

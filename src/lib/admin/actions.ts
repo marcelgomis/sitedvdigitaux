@@ -12,7 +12,11 @@ import {
   onSettled,
 } from "@/lib/commandes";
 import { accessUrl } from "@/lib/commandes/recu";
-import { createAccessTokens, verifyOrder } from "@/lib/commandes/service";
+import {
+  confirmPayment,
+  createAccessTokens,
+  verifyOrder,
+} from "@/lib/commandes/service";
 import { CATALOGUE_TAG } from "@/lib/data";
 import { messages } from "@/lib/email/messages";
 import {
@@ -310,6 +314,30 @@ export async function decideOrder(
         ? "Paiement validé : le client a accès à ses fichiers."
         : "Remboursement noté : les fichiers sont fermés.",
   };
+}
+
+/** Paiement par WhatsApp : l'argent est arrivé, le client reçoit ses fichiers. */
+export async function confirmOrderPayment(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { user, order } = await findOrder(formData);
+  if (!order) return { error: UNAVAILABLE };
+  if (formData.get("confirmation") !== "on") {
+    return { error: "Cochez la case pour confirmer." };
+  }
+  let paid;
+  try {
+    paid = await confirmPayment(order, user.id, orderStore);
+  } catch (error) {
+    return failed(error);
+  }
+  refresh();
+  if (paid?.status !== "payee") {
+    return { error: "L’état de cette commande a déjà changé." };
+  }
+  await notifyAbout(paid);
+  return { success: "Paiement confirmé : le client a accès à ses fichiers." };
 }
 
 export async function recheckOrder(

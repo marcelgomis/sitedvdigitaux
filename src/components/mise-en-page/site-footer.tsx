@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getPaymentTexts } from "@/lib/paiement/textes";
 import { site } from "@/lib/site";
 
 const groups = [
@@ -35,7 +36,7 @@ export function SiteFooter() {
         <div className="max-w-xs space-y-1">
           <p className="font-bold">{site.name}</p>
           <p className="text-sm text-ink-muted">
-            Paiement par Wave, Orange Money ou carte bancaire.
+            Paiement par {getPaymentTexts().methods}.
           </p>
         </div>
         <nav

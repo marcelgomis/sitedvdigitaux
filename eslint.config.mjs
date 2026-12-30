@@ -9,6 +9,7 @@ export default defineConfig([
   prettier,
   globalIgnores([
     ".next/**",
+    ".next-whatsapp/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

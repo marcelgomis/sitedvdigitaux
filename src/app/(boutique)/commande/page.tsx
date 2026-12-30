@@ -7,6 +7,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageTitle } from "@/components/ui/page-title";
 import { Panel } from "@/components/ui/panel";
 import { liveCatalogue } from "@/lib/data/source";
+import { paysOnWhatsapp } from "@/lib/paiement/textes";
+import { getSeller } from "@/lib/vendeur";
 
 export const metadata: Metadata = { title: "Paiement" };
 
@@ -28,7 +30,11 @@ async function RequestedCheckout({
   searchParams,
 }: Pick<PageProps<"/commande">, "searchParams">) {
   const { produit } = await searchParams;
-  if (produit === undefined) return <Checkout />;
+  const payment = {
+    onWhatsapp: paysOnWhatsapp(),
+    questionsUrl: getSeller().whatsappUrl,
+  };
+  if (produit === undefined) return <Checkout payment={payment} />;
 
   const product = await liveCatalogue.getProduct(String(produit));
   if (!product) {
@@ -41,5 +47,5 @@ async function RequestedCheckout({
       />
     );
   }
-  return <Checkout product={product} />;
+  return <Checkout product={product} payment={payment} />;
 }

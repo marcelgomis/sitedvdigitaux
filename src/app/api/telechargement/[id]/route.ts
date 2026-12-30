@@ -3,6 +3,7 @@ import { getCurrentOrder } from "@/lib/commandes";
 import { deliver } from "@/lib/commandes/livraison";
 import { findDownload } from "@/lib/commandes/service";
 import { findMyDownload } from "@/lib/compte";
+import { parseEnv } from "@/lib/env";
 import { getPaymentProvider } from "@/lib/paiement";
 
 const headers = {
@@ -45,8 +46,11 @@ export async function GET(
       );
     case "sans-fichier":
       // Les produits fictifs n'ont pas de fichier : un texte le remplace, mais
-      // seulement quand le paiement est lui aussi simulé.
-      if (getPaymentProvider()?.name === "simulation") {
+      // seulement si le paiement est simulé ou sur une version d'essai Vercel.
+      if (
+        getPaymentProvider()?.name === "simulation" ||
+        parseEnv(process.env).VERCEL_ENV === "preview"
+      ) {
         return new Response(
           `Fichier de démonstration\n\n${item.title}\n\nCe produit fictif n’a pas de vrai fichier.\n`,
           {

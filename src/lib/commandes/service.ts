@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Catalogue } from "@/lib/data/catalogue";
+import { WHATSAPP } from "@/lib/paiement/labels";
 import type { PaymentProvider } from "@/lib/paiement/types";
 import type { CheckoutInput } from "@/lib/validation/commande";
 import type {
@@ -86,12 +87,12 @@ export async function createOrder(
   return { ok: true, token, redirectUrl: payment.redirectUrl };
 }
 
-const canSettle = ({ status }: StoredOrder) =>
+const canSettle = ({ status }: Pick<StoredOrder, "status">) =>
   status === "en_attente" || status === "echouee" || status === "expiree";
 
 /**
- * Seul chemin vers l'état « payée » : retour du client, notification et
- * rapprochement passent tous ici. Le prestataire est interrogé, puis la
+ * Seul chemin automatique vers l'état « payée » : retour du client,
+ * notification et rapprochement passent tous ici. Le prestataire est interrogé, puis la
  * référence, le montant et la devise doivent correspondre.
  * Lève une erreur si le prestataire ne répond pas : rien ne change alors.
  */
@@ -105,16 +106,17 @@ export async function verifyOrder(
   }
   const check = await provider.verifyPayment(order.payment.providerRef);
   const settle = async (status: Settlement) => {
-    const updated = await store.settle(order.id, status, source, {
+    const details = check && {
       amount: check.amount,
       currency: check.currency,
       reference: check.orderReference,
-    });
+    };
+    const updated = await store.settle(order.id, status, source, details);
     if (updated.status !== order.status) onSettled?.(updated);
     return updated;
   };
 
-  if (check.status === "paye") {
+  if (check?.status === "paye") {
     const isExact =
       check.orderReference === order.reference &&
       check.amount === order.total &&
@@ -122,9 +124,30 @@ export async function verifyOrder(
     return settle(isExact ? "payee" : "a_verifier");
   }
   if (order.status !== "en_attente") return order;
-  if (check.status === "echoue") return settle("echouee");
+  if (check?.status === "echoue") return settle("echouee");
   const age = Date.now() - Date.parse(order.createdAt);
-  return age > EXPIRY ? settle("expiree") : order;
+  return age > (provider.expiresAfter ?? EXPIRY) ? settle("expiree") : order;
+}
+
+/** Commande payée par WhatsApp, que l'administrateur peut encore confirmer. */
+export const awaitsConfirmation = (
+  status: StoredOrder["status"],
+  provider?: string,
+) => provider === WHATSAPP && canSettle({ status });
+
+/**
+ * L'administrateur a vu l'argent arriver. L'appelant a vérifié ses droits, et
+ * son identifiant reste dans l'historique. Undefined : rien à confirmer.
+ */
+export async function confirmPayment(
+  order: StoredOrder,
+  adminId: string,
+  store: Pick<OrderStore, "settle">,
+): Promise<StoredOrder | undefined> {
+  if (!awaitsConfirmation(order.status, order.payment.provider)) {
+    return undefined;
+  }
+  return store.settle(order.id, "payee", "admin", { admin: adminId });
 }
 
 /** Retrouve une commande par son jeton et met à jour l'état de son paiement. */

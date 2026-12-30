@@ -31,6 +31,23 @@ describe("parseEnv", () => {
     );
   });
 
+  it("prend l'adresse de la branche sur une version d'essai Vercel", () => {
+    const branch = { VERCEL_BRANCH_URL: "essai-git-branche.vercel.app" };
+    const url = (extra: Record<string, string>) =>
+      parseEnv({ ...branch, ...extra }).NEXT_PUBLIC_SITE_URL;
+    expect(url({ VERCEL_ENV: "preview" })).toBe(
+      "https://essai-git-branche.vercel.app",
+    );
+    const chosen = "https://exemple.sn";
+    expect(url({ VERCEL_ENV: "preview", NEXT_PUBLIC_SITE_URL: chosen })).toBe(
+      chosen,
+    );
+    // En production, l'adresse doit être donnée.
+    expect(() => url({ VERCEL_ENV: "production" })).toThrow(
+      /NEXT_PUBLIC_SITE_URL/,
+    );
+  });
+
   it("exige https en production", () => {
     expect(() => parseEnv({ VERCEL_ENV: "production" })).toThrow(/https/);
     expect(() =>
@@ -81,6 +98,20 @@ describe("parseEnv", () => {
         PAYDUNYA_PRIVATE_KEY: "test_private_x",
       }),
     ).toThrow(/interdit en production/);
+  });
+
+  it("exige un numéro pour payer par WhatsApp", () => {
+    const whatsapp = {
+      PAYMENT_PROVIDER: "whatsapp",
+      SELLER_WHATSAPP: "+221770000000",
+      CRON_SECRET: "s".repeat(32),
+    };
+    const base = { ...production, ...supabase, ...email, ...whatsapp };
+    expect(() => parseEnv(base)).not.toThrow();
+    expect(() => parseEnv({ ...base, SELLER_WHATSAPP: "" })).toThrow(
+      /SELLER_WHATSAPP/,
+    );
+    expect(() => parseEnv({ ...base, CRON_SECRET: "" })).toThrow(/CRON_SECRET/);
   });
 
   it("exige Supabase en production, au complet partout ailleurs", () => {

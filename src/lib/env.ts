@@ -25,8 +25,11 @@ const schema = z
   .object({
     NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
     NODE_ENV: z.string().optional(),
-    /** « simulation » : faux paiement, pour le développement et les tests. */
-    PAYMENT_PROVIDER: z.enum(["simulation", "paydunya"]).optional(),
+    /**
+     * « simulation » : faux paiement, pour le développement et les tests.
+     * « whatsapp » : le vendeur reçoit l'argent et confirme à la main.
+     */
+    PAYMENT_PROVIDER: z.enum(["simulation", "whatsapp", "paydunya"]).optional(),
     /** « test » : environnement de test PayDunya, sans argent réel. */
     PAYDUNYA_MODE: z.enum(["test", "live"]).optional(),
     PAYDUNYA_MASTER_KEY: z.string().optional(),
@@ -114,6 +117,17 @@ const schema = z
     if (!env.CRON_SECRET) refuse("CRON_SECRET", "obligatoire en production");
   })
   .superRefine((env, context) => {
+    if (env.PAYMENT_PROVIDER !== "whatsapp") return;
+    const refuse = (path: string, message: string) =>
+      context.addIssue({ code: "custom", path: [path], message });
+    if (!env.SELLER_WHATSAPP) {
+      refuse("SELLER_WHATSAPP", "manque : obligatoire pour payer par WhatsApp");
+    }
+    if (env.VERCEL_ENV === "production" && !env.CRON_SECRET) {
+      refuse("CRON_SECRET", "obligatoire en production");
+    }
+  })
+  .superRefine((env, context) => {
     const missing = supabaseKeys.filter((key) => !env[key]);
     const isUnused = missing.length === supabaseKeys.length;
     // Sans Supabase, le site afficherait des produits fictifs.
@@ -146,6 +160,10 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   const filled = Object.fromEntries(
     Object.entries(source).filter(([, value]) => value !== ""),
   );
+  // Version d'essai sur Vercel : son adresse dépend de la branche.
+  if (filled.VERCEL_ENV === "preview" && filled.VERCEL_BRANCH_URL) {
+    filled.NEXT_PUBLIC_SITE_URL ??= `https://${filled.VERCEL_BRANCH_URL}`;
+  }
   const result = schema.safeParse(filled);
   if (!result.success) {
     const details = result.error.issues

@@ -29,7 +29,9 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    ".next-whatsapp/types/**/*.ts",
+    ".next-whatsapp/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

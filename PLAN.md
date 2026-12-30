@@ -352,6 +352,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 5 : paiement, livraison, administration
 - [x] Lecture de la doc officielle, adaptateur PayDunya, testé avec de fausses réponses
+- [x] Paiement convenu sur WhatsApp et confirmé par l'administrateur : choix du vendeur pour l'ouverture, car PayDunya a fermé ses inscriptions (constaté le 30 décembre 2026). Commande, confirmation et téléchargement essayés par le vendeur sur le site d’essai, dans Chrome sur ordinateur
 - [ ] Achat dans l'environnement de test PayDunya : attend tes clés de test
 - [ ] Déploiement Vercel de prévisualisation : le webhook exige une adresse publique
 - [x] Commande, webhook, retour, rapprochement, livraison unique
@@ -372,11 +373,11 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 7 : revue de bout en bout
 - [x] Revue de code et revue de sécurité
-- [ ] Tous les parcours sur vrai téléphone, iPhone et Android, connexion lente
+- [ ] Tous les parcours sur vrai téléphone, iPhone et Android, connexion lente (achat fictif réussi sur iPhone, sur le site d'essai ; restent Android et la connexion lente)
 - [x] Coupure réseau, double clic, retour arrière, session expirée, paiement abandonné : testés dans un navigateur, avec le vrai code PayDunya relié à un faux serveur
 - [x] Audit des dépendances
 - [x] Sauvegarde et restauration testées sur une base d'essai
-- [ ] Première sauvegarde de la base de développement (demande `supabase login`)
+- [x] Première sauvegarde de la base de développement, le 30 décembre 2026, puis restaurée sur une base locale : 909 lignes identiques
 
 Défauts trouvés et corrigés :
 
@@ -390,15 +391,18 @@ Défauts trouvés et corrigés :
 **Terminé quand :** aucun défaut bloquant ou important ouvert.
 
 ### Phase 8 : mise en production
+- [x] Projet prêt pour Vercel : région de Paris, adresse d'essai par branche, procédure écrite dans le README
+- [ ] Offre Vercel Pro avant d'ouvrir : l'offre gratuite interdit l'usage commercial
 - [ ] Supabase prod, migrations, variables Vercel, domaine, SPF/DKIM/DMARC
 - [ ] Sauvegardes régulières : `npm run sauvegarde` chaque semaine, ou offre payante de Supabase
-- [ ] Limites de connexion de Supabase : elles comptent l'adresse du serveur, pas celle du client ; à vérifier et ajuster
+- [x] Limites de connexion de Supabase vérifiées : 150 connexions et 30 liens par 5 minutes pour toute la boutique, assez pour ouvrir
 - [ ] Clés de paiement réelles, saisies par toi
 - [ ] `SITE_INDEXABLE=true` le jour de l'ouverture, puis envoi du plan du site à Google
 - [ ] Déclaration des données personnelles à la CDP
-- [ ] Alertes d'erreurs et de paiements `a_verifier`
+- [x] Alertes par e-mail : page en panne et paiement `a_verifier` (demande `ALERT_EMAIL` et Resend)
 - [ ] **Un achat réel à petit montant, effectué par toi**, puis remboursé
-- [ ] Nouveau passage de tests sur le site en ligne, procédure de retour arrière écrite
+- [x] Procédure de retour arrière écrite
+- [ ] Nouveau passage de tests sur le site en ligne
 
 **Terminé quand :** l'argent est arrivé sur ton compte marchand, le fichier est téléchargé et l'e-mail reçu.
 

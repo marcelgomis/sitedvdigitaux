@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, TriangleAlert } from "lucide-react";
+import { Lock, MessageCircle, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,19 @@ const methods = [
   { value: "carte", label: "Carte bancaire", hint: "Visa ou Mastercard" },
 ];
 
+export type PaymentInfo = {
+  /** Le client commande ici, puis nous écrit pour payer. */
+  onWhatsapp: boolean;
+  /** WhatsApp du vendeur, pour une question avant de payer. */
+  questionsUrl?: string;
+};
+
+type CheckoutFormProps = { items: Product[]; payment: PaymentInfo };
+
 const initialState: CheckoutState = {};
 
-export function CheckoutForm({ items }: { items: Product[] }) {
+export function CheckoutForm({ items, payment }: CheckoutFormProps) {
+  const { onWhatsapp, questionsUrl } = payment;
   const [state, submit, pending] = useFormAction(
     startCheckout,
     initialState,
@@ -87,24 +97,28 @@ export function CheckoutForm({ items }: { items: Product[] }) {
               <legend id="paiement" className="mb-3 text-xl font-bold">
                 Moyen de paiement
               </legend>
-              {methods.map(({ value, label, hint }) => (
-                <label
-                  key={value}
-                  className="flex min-h-16 items-center gap-4 rounded-2xl border-2 border-transparent bg-panel px-4 py-3 has-checked:border-brand"
-                >
-                  <input
-                    type="radio"
-                    name="method"
-                    value={value}
-                    defaultChecked={value === method}
-                    className="size-5 accent-brand"
-                  />
-                  <span>
-                    <span className="block font-semibold">{label}</span>
-                    <span className="text-sm text-ink-muted">{hint}</span>
-                  </span>
-                </label>
-              ))}
+              {methods
+                .filter(({ value }) => !onWhatsapp || value !== "carte")
+                .map(({ value, label, hint }) => (
+                  <label
+                    key={value}
+                    className="flex min-h-16 items-center gap-4 rounded-2xl border-2 border-transparent bg-panel px-4 py-3 has-checked:border-brand"
+                  >
+                    <input
+                      type="radio"
+                      name="method"
+                      value={value}
+                      defaultChecked={value === method}
+                      className="size-5 accent-brand"
+                    />
+                    <span>
+                      <span className="block font-semibold">{label}</span>
+                      {!onWhatsapp && (
+                        <span className="text-sm text-ink-muted">{hint}</span>
+                      )}
+                    </span>
+                  </label>
+                ))}
             </fieldset>
           </Card>
         </div>
@@ -120,11 +134,19 @@ export function CheckoutForm({ items }: { items: Product[] }) {
             )}
           </div>
           <Button type="submit" disabled={pending} className="w-full">
-            <Lock aria-hidden className="size-5" />
-            {pending ? "Un instant…" : `Payer ${formatFcfa(total)}`}
+            {onWhatsapp ? (
+              <MessageCircle aria-hidden className="size-5" />
+            ) : (
+              <Lock aria-hidden className="size-5" />
+            )}
+            {pending
+              ? "Un instant…"
+              : onWhatsapp
+                ? "Commander"
+                : `Payer ${formatFcfa(total)}`}
           </Button>
           <p className="text-sm text-ink-muted">
-            En payant, vous acceptez les{" "}
+            {onWhatsapp ? "En commandant" : "En payant"}, vous acceptez les{" "}
             <Link
               href="/conditions-de-vente"
               className="font-medium text-ink underline underline-offset-4"
@@ -142,9 +164,23 @@ export function CheckoutForm({ items }: { items: Product[] }) {
             fichiers.
           </p>
           <p className="text-sm text-ink-muted">
-            Le paiement se fait sur la page sécurisée du prestataire. Nous ne
-            voyons jamais votre code secret.
+            {onWhatsapp
+              ? "Rien n’est débité maintenant. À l’étape suivante, vous nous écrivez sur WhatsApp et nous vous répondons pour le paiement."
+              : "Le paiement se fait sur la page sécurisée du prestataire. Nous ne voyons jamais votre code secret."}
           </p>
+          {questionsUrl && (
+            <p className="text-sm text-ink-muted">
+              Une question avant de payer ?{" "}
+              <a
+                href={questionsUrl}
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-ink underline underline-offset-4"
+              >
+                Écrivez-nous sur WhatsApp
+              </a>
+            </p>
+          )}
         </Card>
       </div>
     </form>
