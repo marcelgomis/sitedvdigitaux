@@ -14,7 +14,7 @@ async function order(page: Page, email: string) {
   ).toHaveAttribute("href", "https://wa.me/221770000000");
   await page.getByLabel("E-mail").fill(email);
   await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
-  await page.getByRole("button", { name: /^Commander pour/ }).click();
+  await page.getByRole("button", { name: "Commander" }).click();
 
   await expect(page).toHaveURL("/commande/retour");
   await expect(

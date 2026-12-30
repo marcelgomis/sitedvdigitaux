@@ -141,7 +141,9 @@ export function CheckoutForm({ items, payment }: CheckoutFormProps) {
             )}
             {pending
               ? "Un instant…"
-              : `${onWhatsapp ? "Commander pour" : "Payer"} ${formatFcfa(total)}`}
+              : onWhatsapp
+                ? "Commander"
+                : `Payer ${formatFcfa(total)}`}
           </Button>
           <p className="text-sm text-ink-muted">
             {onWhatsapp ? "En commandant" : "En payant"}, vous acceptez les{" "}
