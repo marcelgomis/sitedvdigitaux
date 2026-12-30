@@ -26,7 +26,7 @@ import {
   signInSchema,
   signUpSchema,
 } from "@/lib/validation/compte";
-import { safeNext } from "./paths";
+import { safeNext, withNext } from "./paths";
 import {
   clearMarker,
   getSessionClient,
@@ -93,22 +93,24 @@ export async function signIn(
 
 type LinkType = z.infer<typeof linkSchema>["type"];
 
-function confirmUrl(token: string, type: LinkType) {
+/** `next` voyage dans le lien : l'e-mail peut s'ouvrir dans un autre navigateur. */
+function confirmUrl(token: string, type: LinkType, next: string) {
   const { NEXT_PUBLIC_SITE_URL } = parseEnv(process.env);
-  const url = new URL("/auth/confirm", NEXT_PUBLIC_SITE_URL);
-  url.search = new URLSearchParams({ token, type }).toString();
+  const url = new URL(withNext("/auth/confirm", next), NEXT_PUBLIC_SITE_URL);
+  url.searchParams.set("token", token);
+  url.searchParams.set("type", type);
   return url.href;
 }
 
 /** Lien pour choisir un mot de passe, ou undefined si le compte n'existe pas. */
-async function createResetLink(admin: Client, email: string) {
+async function createResetLink(admin: Client, email: string, next: string) {
   const { data, error } = await admin.auth.admin.generateLink({
     type: "recovery",
     email,
   });
   if (error?.code === "user_not_found") return undefined;
   if (error) throw error;
-  return confirmUrl(data.properties.hashed_token, "recovery");
+  return confirmUrl(data.properties.hashed_token, "recovery", next);
 }
 
 /**
@@ -127,6 +129,7 @@ export async function signUp(
   const parsed = signUpSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
   const { name, email } = parsed.data;
+  const next = safeNext(formData.get("suite"));
 
   try {
     const admin = getAdminClient();
@@ -141,12 +144,12 @@ export async function signUp(
       options: { data: { name } },
     });
     if (error?.code === "email_exists") {
-      const link = await createResetLink(admin, email);
+      const link = await createResetLink(admin, email, next);
       if (link) await sendEmail(email, messages.compteExistant(link));
     } else if (error) {
       return unavailable(error, values);
     } else {
-      const link = confirmUrl(data.properties.hashed_token, "signup");
+      const link = confirmUrl(data.properties.hashed_token, "signup", next);
       await sendEmail(email, messages.confirmation(link));
     }
   } catch (error) {
@@ -165,6 +168,7 @@ export async function requestPasswordReset(
   const parsed = resetSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
   const { email } = parsed.data;
+  const next = safeNext(formData.get("suite"));
 
   try {
     const admin = getAdminClient();
@@ -175,7 +179,7 @@ export async function requestPasswordReset(
     // Après la réponse : sa durée ne révèle pas si le compte existe.
     after(async () => {
       try {
-        const link = await createResetLink(admin, email);
+        const link = await createResetLink(admin, email, next);
         if (link) await sendEmail(email, messages.motDePasse(link));
       } catch (error) {
         console.error("Lien de mot de passe non envoyé", error);
@@ -217,7 +221,7 @@ export async function confirmLink(
   } catch (error) {
     return unavailable(error);
   }
-  redirect("/nouveau-mot-de-passe");
+  redirect(withNext("/nouveau-mot-de-passe", safeNext(formData.get("suite"))));
 }
 
 export async function setPassword(
@@ -248,7 +252,7 @@ export async function setPassword(
   } catch (error) {
     return unavailable(error);
   }
-  redirect("/compte");
+  redirect(safeNext(formData.get("suite")));
 }
 
 export async function signOut() {

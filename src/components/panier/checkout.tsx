@@ -8,18 +8,23 @@ import { LoadError } from "@/components/ui/load-error";
 import { CartSkeleton, EmptyCart } from "./cart-view";
 import { CheckoutForm, type PaymentInfo } from "./checkout-form";
 
-type CheckoutProps = { product?: Product; payment: PaymentInfo };
+type CheckoutProps = {
+  product?: Product;
+  payment: PaymentInfo;
+  /** E-mail du compte, proposé d'avance. */
+  email?: string;
+};
 
 /** Achat direct d'un produit, sans toucher au panier, ou panier entier. */
-export function Checkout({ product, payment }: CheckoutProps) {
+export function Checkout({ product, ...props }: CheckoutProps) {
   return product ? (
-    <CheckoutForm items={[product]} payment={payment} />
+    <CheckoutForm items={[product]} {...props} />
   ) : (
-    <CartCheckout payment={payment} />
+    <CartCheckout {...props} />
   );
 }
 
-function CartCheckout({ payment }: Pick<CheckoutProps, "payment">) {
+function CartCheckout(props: Omit<CheckoutProps, "product">) {
   const hydrated = useHydrated();
   const slugs = useShop(({ cart }) => cart);
   const { products, loading, failed, retry } = useProducts(slugs);
@@ -27,5 +32,5 @@ function CartCheckout({ payment }: Pick<CheckoutProps, "payment">) {
   if (!hydrated || loading) return <CartSkeleton />;
   if (failed) return <LoadError onRetry={retry} />;
   if (products.length === 0) return <EmptyCart />;
-  return <CheckoutForm items={products} payment={payment} />;
+  return <CheckoutForm items={products} {...props} />;
 }

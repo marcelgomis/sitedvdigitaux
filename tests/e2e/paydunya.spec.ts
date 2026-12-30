@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { testAsCustomer as test } from "./client";
 import { newEmail, readEmails, waitForAccessLink } from "./comptes";
 import { cronSecret, masterKey } from "./paydunya/cles";
 

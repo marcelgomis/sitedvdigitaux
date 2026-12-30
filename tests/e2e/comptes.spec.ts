@@ -42,8 +42,10 @@ test.afterEach(async () => {
   created = [];
 });
 
+const checkout = "/commande?produit=budget-de-commerce";
+
 async function buy(page: Page, email: string) {
-  await page.goto("/commande?produit=budget-de-commerce");
+  await page.goto(checkout);
   await page.getByLabel("E-mail").fill(email);
   await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
   await page.getByRole("button", { name: /^Payer/ }).click();
@@ -53,30 +55,40 @@ async function buy(page: Page, email: string) {
   ).toBeVisible();
 }
 
-async function choosePassword(page: Page, link: string, password: string) {
+async function choosePassword(
+  page: Page,
+  link: string,
+  password: string,
+  next = "/compte",
+) {
   await page.goto(link);
   await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page).toHaveURL("/nouveau-mot-de-passe");
+  await expect(page).toHaveURL(/\/nouveau-mot-de-passe/);
   await page.getByLabel("Mot de passe", { exact: true }).fill(password);
   await page.getByLabel("Confirmer le mot de passe").fill(password);
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page).toHaveURL("/compte");
+  await expect(page).toHaveURL(next);
 }
 
 const signOut = (page: Page) =>
   page.getByRole("button", { name: "Se déconnecter" }).click();
 
-test("inscription, achat invité retrouvé, déconnexion et retour", async ({
+test("inscription pour acheter, achat, déconnexion et retour", async ({
   page,
   browser,
 }) => {
   const user = { email: newEmail(), password: newPassword() };
   created.push(user);
-  await buy(page, user.email);
-  // L'appareil oublie la commande : seul le compte peut la retrouver.
-  await page.context().clearCookies();
 
-  await page.goto("/inscription");
+  // Tout se regarde sans compte. « Acheter » mène à l'inscription.
+  await page.goto("/produits/budget-de-commerce");
+  await page.getByRole("link", { name: "Acheter" }).click();
+  await expect(page).toHaveURL(
+    "/inscription?suite=%2Fcommande%3Fproduit%3Dbudget-de-commerce",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Créez votre compte pour commander" }),
+  ).toBeVisible();
   await page.getByLabel("Nom").fill("Fatou Diop");
   await page.getByLabel("E-mail").fill(user.email);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
@@ -84,8 +96,13 @@ test("inscription, achat invité retrouvé, déconnexion et retour", async ({
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 
+  // Le lien peut s'ouvrir dans un autre navigateur : il connaît la commande.
+  await page.context().clearCookies();
   const link = await waitForLink(user.email);
-  await choosePassword(page, link, user.password);
+  await choosePassword(page, link, user.password, checkout);
+  await expect(page.getByLabel("E-mail")).toHaveValue(user.email);
+  await buy(page, user.email);
+  await page.goto("/compte");
   await expect(
     page.getByRole("heading", { name: "Bonjour Fatou Diop" }),
   ).toBeVisible();
@@ -281,6 +298,23 @@ test("une session terminée ramène à la page après connexion", async ({
   await expect(page).toHaveURL("/connexion?suite=%2Fcompte%2Fparametres");
   await fillSignIn(page, user);
   await expect(page).toHaveURL("/compte/parametres");
+});
+
+test("un achat envoyé après la fin de session demande la connexion", async ({
+  page,
+}) => {
+  const user = await account();
+  await signIn(page, user);
+  await page.goto(checkout);
+  await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
+  await page.context().clearCookies();
+  await page.getByRole("button", { name: /^Payer/ }).click();
+  await expect(page).toHaveURL(
+    "/connexion?suite=%2Fcommande%3Fproduit%3Dbudget-de-commerce",
+  );
+  await fillSignIn(page, user);
+  await expect(page).toHaveURL(checkout);
+  await expect(page.getByRole("button", { name: /^Payer/ })).toBeVisible();
 });
 
 test("une coupure de réseau garde la saisie, puis l'envoi réussit", async ({

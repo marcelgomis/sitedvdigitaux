@@ -16,7 +16,7 @@ produit → panier → paiement → confirmation vérifiée → téléchargement
 | Accueil, catalogue, recherche, filtres, tri, pagination | Ajouter, modifier, publier, retirer un produit |
 | Fiche produit : galerie, extrait, avis vérifiés | Envoyer les images et les fichiers vendus |
 | Favoris et panier, conservés sur l'appareil | Voir les commandes et les paiements |
-| Achat sans compte obligatoire | Renvoyer un accès, révoquer un accès |
+| Achat avec un compte gratuit, obligatoire | Renvoyer un accès, révoquer un accès |
 | Téléchargement sécurisé, « Mes achats », suivi de commande | Modérer les avis |
 | Compte : inscription, connexion, mot de passe oublié | Chiffre du jour, ventes par produit |
 | Pages légales, aide, contact | |
@@ -34,7 +34,7 @@ Le plan est écrit avec l'option recommandée. Changer une réponse modifie les 
 | D1 | Version de Next.js | **Validé : 16.5.3 au lieu de 14** (détail ci-dessous) | Phase 0 |
 | D2 | Un vendeur ou plusieurs | **Un seul : toi** | Phases 3 à 5 : inscription vendeur, vérification d'identité, commissions, reversements |
 | D3 | Prestataire de paiement | **PayDunya** (Wave + Orange Money + carte), à confirmer après lecture de sa doc officielle | Phase 5, un seul fichier adaptateur |
-| D4 | Achat sans compte | **Oui**, avec e-mail et lien d'accès sécurisé | Phases 4 et 5 |
+| D4 | Achat sans compte | **Non** : compte obligatoire, choisi par le vendeur le 30 décembre 2026. L'inscription ramène à la commande. Le reçu garde son lien d'accès sécurisé | Phases 4 et 5 |
 | D5 | Nom, logo, domaine | Nom : ZENTROsn. Logo dans `marque/`. Domaine à fournir | Phases 1, 6 et 8 |
 
 ### D1 : pourquoi je déconseille Next.js 14

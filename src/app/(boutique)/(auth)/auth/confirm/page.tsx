@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { AuthCard } from "@/components/ui/auth-card";
 import { LoadingLines } from "@/components/ui/loading-lines";
 import { confirmLink } from "@/lib/auth/actions";
+import { safeNext } from "@/lib/auth/paths";
 import { linkSchema } from "@/lib/validation/compte";
 
 export const metadata: Metadata = {
@@ -28,8 +29,10 @@ export default function ConfirmPage({
 }
 
 async function Confirmation({ searchParams }: ConfirmProps) {
-  const parsed = linkSchema.safeParse(await searchParams);
-  if (!parsed.success) return <ExpiredLink />;
+  const params = await searchParams;
+  const next = safeNext(params.suite);
+  const parsed = linkSchema.safeParse(params);
+  if (!parsed.success) return <ExpiredLink next={next} />;
   return (
     <div className="space-y-4">
       <p>
@@ -38,7 +41,7 @@ async function Confirmation({ searchParams }: ConfirmProps) {
       </p>
       <ActionForm
         action={confirmLink}
-        hidden={parsed.data}
+        hidden={{ ...parsed.data, suite: next }}
         submitLabel="Continuer"
       />
     </div>

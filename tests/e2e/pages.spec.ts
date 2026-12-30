@@ -74,7 +74,12 @@ for (const path of paths) {
   });
 }
 
-const accountPaths = ["/compte", "/compte/achats", "/compte/parametres"];
+const accountPaths = [
+  "/compte",
+  "/compte/achats",
+  "/compte/parametres",
+  "/commande?produit=vendre-sur-whatsapp",
+];
 const adminPaths = [
   "/admin",
   "/admin/produits",
@@ -88,7 +93,8 @@ const adminPaths = [
 async function checkPrivatePages(page: Page, privatePaths: string[]) {
   for (const path of privatePaths) {
     await checkPage(page, path);
-    expect(new URL(page.url()).pathname).toBe(path);
+    const { pathname, search } = new URL(page.url());
+    expect(pathname + search).toBe(path);
     for (const width of widths) {
       await page.setViewportSize({ width, height: 844 });
       const actual = await page.evaluate(
