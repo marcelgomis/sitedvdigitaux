@@ -104,6 +104,8 @@ Sur Vercel, chaque branche autre que `main` reçoit sa propre adresse, réservé
 
 Variables, à cocher pour « Preview » seulement : les trois `SUPABASE_*` de la base de développement et `PAYMENT_PROVIDER=simulation`, puis PayDunya avec ses clés de test. Laisser `NEXT_PUBLIC_SITE_URL` vide. Vercel prend toujours la toute première construction d'un projet pour le vrai site, même depuis une autre branche : elle échoue, et la suivante donne l'adresse d'essai.
 
+Pour essayer les e-mails sans nom de domaine, ajouter une clé Resend limitée à l'envoi dans `RESEND_API_KEY` et `EMAIL_FROM=ZENTROsn <onboarding@resend.dev>`, aussi pour « Preview » seulement. Resend n'écrit alors qu'à l'adresse de son propre compte : les autres visiteurs ne reçoivent rien.
+
 ### Vrai site
 
 Le site refuse de se construire en production s'il manque une valeur importante : `main` reste donc en échec sur Vercel jusqu'à l'ouverture. C'est voulu.
