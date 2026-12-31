@@ -6,12 +6,35 @@ export type Client = SupabaseClient<Database>;
 
 const TIMEOUT = 10_000;
 
+/**
+ * Supabase répond en JSON. Une page HTML vient d'un intermédiaire, comme un
+ * pare-feu : sans cette trace, on ne verrait qu'une erreur de lecture.
+ */
+async function logHtml(response: Response) {
+  const { headers, status, url } = response;
+  if (!headers.get("content-type")?.includes("text/html")) return;
+  const page = await response.clone().text();
+  console.error("Supabase a répondu par une page HTML", {
+    status,
+    // Sans les paramètres, qui peuvent contenir une adresse.
+    path: URL.parse(url)?.pathname,
+    title: /<title>([^<]{0,100})/i.exec(page)?.[1],
+    server: headers.get("server"),
+    mitigated: headers.get("cf-mitigated"),
+    ray: headers.get("cf-ray"),
+    retryAfter: headers.get("retry-after"),
+  });
+}
+
 /** Une base muette ne doit pas bloquer la page indéfiniment. */
-export const fetchWithTimeout: typeof fetch = (input, init) =>
-  fetch(input, {
+export const fetchWithTimeout: typeof fetch = async (input, init) => {
+  const response = await fetch(input, {
     ...init,
     signal: init?.signal ?? AbortSignal.timeout(TIMEOUT),
   });
+  await logHtml(response);
+  return response;
+};
 
 /**
  * Client pour le serveur, sans session. La clé décide des droits :
