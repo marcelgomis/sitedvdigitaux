@@ -366,8 +366,8 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 - [x] Pages légales, aide, contact
 - [x] Référencement, images de partage
 - [x] Rayons : création, ordre et suppression dans l'administration
-- [ ] Vrais produits et vrais rayons, saisis par toi
-- [ ] Identité du vendeur (variables `SELLER_*`) et textes légaux relus par un juriste
+- [ ] Vrais produits et vrais rayons : 3 rayons et 10 e-books en vente sur le site d'essai le 31 décembre 2026 ; à ressaisir sur le vrai site, après relecture des guides de santé par un professionnel
+- [ ] Identité du vendeur : variables `SELLER_*` enregistrées dans Vercel le 31 décembre 2026 ; reste la relecture des textes légaux par un juriste
 
 **Terminé quand :** objectifs Lighthouse atteints, aucun texte provisoire, aucune affirmation inventée.
 
