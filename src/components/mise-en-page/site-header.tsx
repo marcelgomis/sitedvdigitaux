@@ -20,7 +20,7 @@ export function SiteHeader() {
           <SearchForm className="hidden flex-1 lg:block" />
           <div className="ml-auto flex gap-2">
             <IconLink href="/favoris" label="Favoris" icon={Heart} />
-            <CartLink className="hidden group-has-[[data-barre-achat]]/site:grid lg:grid" />
+            <CartLink className="hidden lg:grid barre-achat:grid" />
             <IconLink
               href="/compte"
               label="Mon compte"

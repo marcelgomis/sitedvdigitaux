@@ -16,7 +16,7 @@ export const getMainQuestions = (): Question[] => [
   {
     question: "Faut-il créer un compte pour acheter ?",
     answer:
-      "Non. Un e-mail et un numéro de téléphone suffisent. Un compte vous permet en plus de retrouver vos achats et vos favoris sur tous vos appareils.",
+      "Oui. Il est gratuit et se crée en une minute, avec votre e-mail et un mot de passe. Vous retrouvez ensuite vos achats et vos favoris sur tous vos appareils.",
   },
   {
     question: "Quels moyens de paiement acceptez-vous ?",

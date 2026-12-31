@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             téléchargement.
           </li>
           <li>
-            <strong>Si vous créez un compte :</strong> votre nom, votre
+            <strong>Quand vous créez votre compte :</strong> votre nom, votre
             téléphone si vous l’indiquez, vos favoris et vos avis. Votre mot de
             passe est protégé et nous ne pouvons pas le lire.
           </li>

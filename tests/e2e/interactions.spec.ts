@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { testAsCustomer } from "./client";
 
 test.describe("mobile", () => {
   test.beforeEach(({}, testInfo) => {
@@ -48,6 +49,12 @@ test.describe("mobile", () => {
     await page.goto("/produits/vendre-sur-whatsapp");
     await expect(tabs).toBeHidden();
     await expect(page.getByRole("link", { name: "Acheter" })).toBeInViewport();
+
+    // Next.js garde la fiche en mémoire : elle ne doit plus rien masquer.
+    await page.getByRole("button", { name: "Ajouter au panier" }).click();
+    await page.getByRole("link", { name: "Dans le panier, voir" }).click();
+    await expect(page).toHaveURL("/panier");
+    await expect(tabs).toBeVisible();
   });
 
   test("les filtres s'ouvrent et se ferment", async ({ page }) => {
@@ -88,25 +95,26 @@ test("un mot de passe ne part jamais dans l'adresse", async ({
   await context.close();
 });
 
-test("connexion lente : un achat envoyé avant la fin du chargement aboutit", async ({
-  page,
-}) => {
-  let release = () => {};
-  const sent = new Promise<void>((resolve) => (release = resolve));
-  await page.route("**/_next/static/**/*.js*", async (route) => {
-    await sent;
-    await route.continue().catch(() => {});
-  });
-  await page.goto("/commande?produit=budget-de-commerce", {
-    waitUntil: "commit",
-  });
-  await page.getByLabel("E-mail").fill("client@example.com");
-  await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
-  const leaving = page.waitForURL(/\/paiement-simule\//);
-  await page.getByRole("button", { name: /^Payer/ }).click();
-  release();
-  await leaving;
-});
+testAsCustomer(
+  "connexion lente : un achat envoyé avant la fin du chargement aboutit",
+  async ({ page }) => {
+    let release = () => {};
+    const sent = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/_next/static/**/*.js*", async (route) => {
+      await sent;
+      await route.continue().catch(() => {});
+    });
+    await page.goto("/commande?produit=budget-de-commerce", {
+      waitUntil: "commit",
+    });
+    await page.getByLabel("E-mail").fill("client@example.com");
+    await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
+    const leaving = page.waitForURL(/\/paiement-simule\//);
+    await page.getByRole("button", { name: /^Payer/ }).click();
+    release();
+    await leaving;
+  },
+);
 
 test("rien n'est bloqué par les règles de sécurité du navigateur", async ({
   page,

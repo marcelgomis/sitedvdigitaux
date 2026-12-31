@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/*
+ * Vrai quand la barre d'achat d'un produit est affichée. Next.js garde les pages
+ * quittées en « display: none » : leur barre ne doit pas compter.
+ */
+@custom-variant barre-achat (:where(.group\/site):has([data-barre-achat]:not([style*="display: none"], [style*="display: none"] *)) &);
+
 /* Valeurs mesurées sur les captures, voir PLAN.md section 5. */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

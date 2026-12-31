@@ -331,7 +331,6 @@ export type Database = {
         Args: { new_rating: number; new_text: string; product_slug: string };
         Returns: boolean;
       };
-      claim_orders: { Args: never; Returns: number };
       hit_rate_limit: {
         Args: { limit_key: string; max_hits: number; window_seconds: number };
         Returns: boolean;

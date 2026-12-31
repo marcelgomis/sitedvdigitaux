@@ -75,7 +75,7 @@ La restauration refuse une base qui contient déjà des données. Les tests de G
 
 ## Comptes et administration
 
-Les comptes demandent Supabase. À l'inscription, le client reçoit un lien, puis choisit son mot de passe.
+Les comptes demandent Supabase. Le client choisit son mot de passe à l'inscription et il est connecté aussitôt.
 
 Sans clé Resend, aucun e-mail ne part : chaque message est écrit dans le dossier `.emails`, ignoré par Git. Pour de vrais envois, remplir `RESEND_API_KEY` et `EMAIL_FROM` ; Resend demande un nom de domaine vérifié pour écrire à des clients.
 
@@ -104,6 +104,8 @@ Sur Vercel, chaque branche autre que `main` reçoit sa propre adresse, réservé
 
 Variables, à cocher pour « Preview » seulement : les trois `SUPABASE_*` de la base de développement et `PAYMENT_PROVIDER=simulation`, puis PayDunya avec ses clés de test. Laisser `NEXT_PUBLIC_SITE_URL` vide. Vercel prend toujours la toute première construction d'un projet pour le vrai site, même depuis une autre branche : elle échoue, et la suivante donne l'adresse d'essai.
 
+Pour essayer les e-mails sans nom de domaine, ajouter une clé Resend limitée à l'envoi dans `RESEND_API_KEY` et `EMAIL_FROM=ZENTROsn <onboarding@resend.dev>`, aussi pour « Preview » seulement. Resend n'écrit alors qu'à l'adresse de son propre compte : les autres visiteurs ne reçoivent rien.
+
 ### Vrai site
 
 Le site refuse de se construire en production s'il manque une valeur importante : `main` reste donc en échec sur Vercel jusqu'à l'ouverture. C'est voulu.
@@ -117,7 +119,7 @@ Le site refuse de se construire en production s'il manque une valeur importante 
 7. Un achat réel à petit prix, vérifié jusqu'au compte marchand, puis remboursé.
 8. `SITE_INDEXABLE=true`, puis envoi de `/sitemap.xml` à Google.
 
-Supabase compte les connexions par adresse de serveur : 150 connexions et 30 liens d'e-mail par 5 minutes pour toute la boutique. C'est assez pour ouvrir. Avec plus de trafic, activer « IP address forwarding » demandera une modification du code.
+Supabase limite les connexions par adresse, et celle de Vercel est partagée par beaucoup de sites : le 31 décembre 2026, plus personne ne pouvait se connecter au site d'essai. Le site transmet donc l'adresse du visiteur, avec la clé secrète. **Sur chaque projet Supabase, activer « Enable IP address forwarding »** dans Authentication > Rate Limits. Sans ce réglage, l'adresse transmise est ignorée.
 
 ### Revenir en arrière
 

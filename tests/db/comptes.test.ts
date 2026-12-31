@@ -3,7 +3,7 @@ import { createDatabase } from "./base";
 
 const clientA = "00000000-0000-4000-8000-00000000000a";
 const clientB = "00000000-0000-4000-8000-00000000000b";
-const unconfirmed = "00000000-0000-4000-8000-00000000000c";
+const clientC = "00000000-0000-4000-8000-00000000000c";
 const admin = "00000000-0000-4000-8000-00000000000d";
 const denied = /permission denied/;
 
@@ -18,17 +18,9 @@ beforeAll(async () => {
     values
       ('${clientA}', 'A@example.com', now(), '{"name": "  Awa  "}'),
       ('${clientB}', 'b@example.com', now(), null),
-      ('${unconfirmed}', 'c@example.com', null, '{"name": "${"x".repeat(200)}"}'),
+      ('${clientC}', 'c@example.com', now(), '{"name": "${"x".repeat(200)}"}'),
       ('${admin}', 'admin@example.com', now(), '{}');
     insert into public.admins (user_id) values ('${admin}');
-    insert into public.orders
-      (id, reference, token_hash, email, phone, method, total, user_id)
-    select gen_random_uuid(), 'CMD-' || n, repeat(n::text, 64), email,
-      '770000000', 'wave', 1000, owner::uuid
-    from (values
-      (1, 'a@example.com', null), (2, 'b@example.com', null),
-      (3, 'c@example.com', null), (4, 'a@example.com', '${clientB}')
-    ) as o (n, email, owner);
     insert into public.favorites (user_id, product_id)
     select '${clientB}', id from public.products limit 2;
   `);
@@ -79,22 +71,6 @@ describe("favoris", () => {
   });
 });
 
-describe("rattachement des achats", () => {
-  const claimed = async (user: string) => {
-    const [row] = await client("select public.claim_orders() as count", user);
-    return row;
-  };
-
-  it("prend seulement les achats sans compte de la même adresse", async () => {
-    expect(await claimed(clientA)).toEqual({ count: 1 });
-    expect(await claimed(clientB)).toEqual({ count: 1 });
-  });
-
-  it("attend que l'adresse soit confirmée", async () => {
-    expect(await claimed(unconfirmed)).toEqual({ count: 0 });
-  });
-});
-
 it("seul un administrateur est reconnu comme tel", async () => {
   const sql = "select public.is_admin() as yes";
   expect(await client(sql)).toEqual([{ yes: false }]);
@@ -132,7 +108,6 @@ it.each([
   "select * from public.favorites",
   "select * from public.rate_limits",
   "select public.is_admin()",
-  "select public.claim_orders()",
   "select public.hit_rate_limit('x', 1, 1)",
 ])("un visiteur ne peut pas exécuter : %s", async (sql) => {
   await expect(database.as("anon", sql)).rejects.toThrow(denied);

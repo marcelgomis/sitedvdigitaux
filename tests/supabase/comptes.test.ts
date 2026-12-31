@@ -26,7 +26,7 @@ async function createCustomer() {
   return { id: data.user.id, email, client };
 }
 
-async function placeOrder(email: string, userId: string | null) {
+async function placeOrder(email: string, userId: string) {
   const item = randomUUID();
   await store.insert({
     id: randomUUID(),
@@ -79,13 +79,6 @@ describe("achats", () => {
     });
     expect(await findMyDownload(b, order.item)).toBeUndefined();
     expect(await findMyDownload(a, "pas-un-identifiant")).toBeUndefined();
-  });
-
-  it("un achat sans compte rejoint le compte de la même adresse", async () => {
-    await placeOrder(b.email, null);
-    expect((await a.client.rpc("claim_orders")).data).toBe(0);
-    expect((await b.client.rpc("claim_orders")).data).toBe(1);
-    expect(await listMyOrders(b)).toHaveLength(1);
   });
 });
 

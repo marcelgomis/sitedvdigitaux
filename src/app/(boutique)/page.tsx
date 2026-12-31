@@ -80,7 +80,7 @@ function Hero({ products }: { products: Product[] }) {
         </h1>
         <p className="max-w-md text-lg text-zinc-300">
           {getPaymentTexts().intro} Votre fichier est disponible dès que le
-          paiement est confirmé, sans créer de compte.
+          paiement est confirmé.
         </p>
         <Link href="/produits" className={buttonClass("primary", "px-8")}>
           Voir les produits

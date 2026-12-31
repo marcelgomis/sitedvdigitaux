@@ -42,8 +42,10 @@ test.afterEach(async () => {
   created = [];
 });
 
+const checkout = "/commande?produit=budget-de-commerce";
+
 async function buy(page: Page, email: string) {
-  await page.goto("/commande?produit=budget-de-commerce");
+  await page.goto(checkout);
   await page.getByLabel("E-mail").fill(email);
   await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
   await page.getByRole("button", { name: /^Payer/ }).click();
@@ -56,7 +58,7 @@ async function buy(page: Page, email: string) {
 async function choosePassword(page: Page, link: string, password: string) {
   await page.goto(link);
   await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page).toHaveURL("/nouveau-mot-de-passe");
+  await expect(page).toHaveURL(/\/nouveau-mot-de-passe/);
   await page.getByLabel("Mot de passe", { exact: true }).fill(password);
   await page.getByLabel("Confirmer le mot de passe").fill(password);
   await page.getByRole("button", { name: "Enregistrer" }).click();
@@ -66,26 +68,46 @@ async function choosePassword(page: Page, link: string, password: string) {
 const signOut = (page: Page) =>
   page.getByRole("button", { name: "Se déconnecter" }).click();
 
-test("inscription, achat invité retrouvé, déconnexion et retour", async ({
+test("inscription pour acheter, achat, déconnexion et retour", async ({
   page,
-  browser,
 }) => {
   const user = { email: newEmail(), password: newPassword() };
   created.push(user);
-  await buy(page, user.email);
-  // L'appareil oublie la commande : seul le compte peut la retrouver.
-  await page.context().clearCookies();
 
-  await page.goto("/inscription");
-  await page.getByLabel("Nom").fill("Fatou Diop");
-  await page.getByLabel("E-mail").fill(user.email);
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText(/^Consultez vos e-mails/)).toBeVisible();
+  // Tout se regarde sans compte. « Acheter » mène à l'inscription.
+  await page.goto("/produits/budget-de-commerce");
+  await page.getByRole("link", { name: "Acheter" }).click();
+  await expect(page).toHaveURL(
+    "/inscription?suite=%2Fcommande%3Fproduit%3Dbudget-de-commerce",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Créez votre compte pour commander" }),
+  ).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
+  const signUp = page.getByRole("button", { name: "Créer mon compte" });
+  await page.getByLabel("Nom").fill("Fatou Diop");
+  await page.getByLabel("E-mail").fill(user.email);
+  const password = page.getByLabel("Mot de passe", { exact: true });
+  await password.fill(user.password);
+  await page.getByLabel("Confirmer le mot de passe").fill("autre-mot-de-passe");
+  await signUp.click();
+  await expect(
+    page.getByText("Les deux mots de passe sont différents."),
+  ).toBeVisible();
+  await expect(page.getByLabel("E-mail")).toHaveValue(user.email);
 
-  const link = await waitForLink(user.email);
-  await choosePassword(page, link, user.password);
+  // Sans attendre l'e-mail, le client arrive sur sa commande.
+  await password.fill(user.password);
+  await page.getByLabel("Confirmer le mot de passe").fill(user.password);
+  await signUp.click();
+  await expect(page).toHaveURL(checkout);
+  await expect(page.getByRole("textbox", { name: "E-mail" })).toHaveValue(
+    user.email,
+  );
+  await buy(page, user.email);
+  expect((await readEmails(user.email))[0]).toContain("Votre compte est prêt");
+  await page.goto("/compte");
   await expect(
     page.getByRole("heading", { name: "Bonjour Fatou Diop" }),
   ).toBeVisible();
@@ -94,14 +116,6 @@ test("inscription, achat invité retrouvé, déconnexion et retour", async ({
   const file = page.getByRole("link", { name: /^Télécharger/ });
   const href = (await file.getAttribute("href"))!;
   expect((await page.request.get(href)).status()).toBe(200);
-
-  // Le même lien ne sert pas deux fois.
-  const other = await browser.newContext();
-  const stranger = await other.newPage();
-  await stranger.goto(link);
-  await stranger.getByRole("button", { name: "Continuer" }).click();
-  await expect(stranger.getByText(/Ce lien a expiré/)).toBeVisible();
-  await other.close();
 
   await signOut(page);
   await expect(page).toHaveURL("/connexion");
@@ -200,6 +214,13 @@ test("mot de passe oublié", async ({ page, browser }) => {
   const password = newPassword();
   await choosePassword(page, link, password);
 
+  // Le même lien ne sert pas deux fois.
+  const stranger = await context.newPage();
+  await stranger.goto(link);
+  await stranger.getByRole("button", { name: "Continuer" }).click();
+  await expect(stranger.getByText(/Ce lien a expiré/)).toBeVisible();
+  await stranger.close();
+
   // L'appareil déjà connecté ne l'est plus.
   await elsewhere.goto("/compte/achats");
   await expect(elsewhere).toHaveURL(/\/connexion/);
@@ -212,15 +233,16 @@ test("mot de passe oublié", async ({ page, browser }) => {
   await context.close();
 });
 
-test("une adresse déjà inscrite n'est pas révélée", async ({ page }) => {
+test("une adresse déjà inscrite garde son compte", async ({ page }) => {
   const user = await account();
   await page.goto("/inscription");
   await page.getByLabel("Nom").fill("Quelqu’un");
   await page.getByLabel("E-mail").fill(user.email);
+  const password = newPassword();
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByLabel("Confirmer le mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText(/^Consultez vos e-mails/)).toBeVisible();
-  await waitForLink(user.email);
-  expect((await readEmails(user.email))[0]).toContain("déjà un compte");
+  await expect(page.getByText(/^Un compte existe déjà/)).toBeVisible();
   // Le mot de passe d'origine reste valable.
   await signIn(page, user);
 });
@@ -281,6 +303,23 @@ test("une session terminée ramène à la page après connexion", async ({
   await expect(page).toHaveURL("/connexion?suite=%2Fcompte%2Fparametres");
   await fillSignIn(page, user);
   await expect(page).toHaveURL("/compte/parametres");
+});
+
+test("un achat envoyé après la fin de session demande la connexion", async ({
+  page,
+}) => {
+  const user = await account();
+  await signIn(page, user);
+  await page.goto(checkout);
+  await page.getByRole("textbox", { name: "Téléphone" }).fill("77 000 00 00");
+  await page.context().clearCookies();
+  await page.getByRole("button", { name: /^Payer/ }).click();
+  await expect(page).toHaveURL(
+    "/connexion?suite=%2Fcommande%3Fproduit%3Dbudget-de-commerce",
+  );
+  await fillSignIn(page, user);
+  await expect(page).toHaveURL(checkout);
+  await expect(page.getByRole("button", { name: /^Payer/ })).toBeVisible();
 });
 
 test("une coupure de réseau garde la saisie, puis l'envoi réussit", async ({

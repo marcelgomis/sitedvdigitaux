@@ -44,8 +44,11 @@ export async function removeAccounts(...accounts: { email: string }[]) {
 }
 
 export async function fillSignIn(page: Page, { email, password }: Account) {
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  // Par rôle : Next.js garde la page précédente, cachée, avec ses champs.
+  await page.getByRole("textbox", { name: "E-mail" }).fill(email);
+  await page
+    .getByRole("textbox", { name: "Mot de passe", exact: true })
+    .fill(password);
   await page.getByRole("button", { name: "Se connecter" }).click();
 }
 

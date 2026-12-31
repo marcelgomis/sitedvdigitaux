@@ -1,14 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { readMarker } from "@/lib/auth/marker";
-import { isProtected, loginPath, safeNext } from "@/lib/auth/paths";
+import {
+  checkoutPath,
+  isProtected,
+  loginPath,
+  safeNext,
+  withNext,
+} from "@/lib/auth/paths";
 import { messages } from "@/lib/email/messages";
-import { linkSchema, passwordSchema } from "@/lib/validation/compte";
+import {
+  linkSchema,
+  passwordSchema,
+  signUpSchema,
+} from "@/lib/validation/compte";
 
 describe("page ouverte après la connexion", () => {
-  it.each(["/compte", "/compte/achats", "/admin/produits?page=2"])(
-    "accepte %s",
-    (path) => expect(safeNext(path)).toBe(path),
-  );
+  it.each([
+    "/compte",
+    "/compte/achats",
+    "/admin/produits?page=2",
+    "/commande",
+    "/commande?produit=guide",
+  ])("accepte %s", (path) => expect(safeNext(path)).toBe(path));
 
   it.each([
     "https://pirate.example/compte",
@@ -19,6 +32,7 @@ describe("page ouverte après la connexion", () => {
     "/compte/../../connexion",
     "/comptes",
     "/produits",
+    "/commande/acces/jeton",
     "",
     undefined,
     ["/admin", "/compte"],
@@ -32,6 +46,13 @@ describe("page ouverte après la connexion", () => {
     expect(safeNext(url.searchParams.get("suite"))).toBe(
       "/admin/produits?page=2",
     );
+  });
+
+  it("garde la commande pendant l'inscription", () => {
+    const path = withNext("/inscription", checkoutPath("guide"));
+    expect(path).toBe("/inscription?suite=%2Fcommande%3Fproduit%3Dguide");
+    expect(withNext("/inscription", safeNext(undefined))).toBe("/inscription");
+    expect(checkoutPath()).toBe("/commande");
   });
 
   it("reconnaît les pages réservées", () => {
@@ -60,23 +81,32 @@ describe("mot de passe", () => {
     expect(check("é".repeat(37))).toBe(false);
     expect(check("a".repeat(10), "b".repeat(10))).toBe(false);
   });
+
+  it("suit les mêmes règles à l'inscription", () => {
+    const signUp = (password: string, confirmation = password) =>
+      signUpSchema.safeParse({
+        name: "Awa",
+        email: "awa@example.com",
+        password,
+        confirmation,
+      }).success;
+    expect(signUp("a".repeat(10))).toBe(true);
+    expect(signUp("a".repeat(9))).toBe(false);
+    expect(signUp("a".repeat(10), "b".repeat(10))).toBe(false);
+  });
 });
 
 it("n'accepte que les liens de confirmation prévus", () => {
   const token = "a".repeat(56);
-  expect(linkSchema.safeParse({ token, type: "signup" }).success).toBe(true);
-  expect(linkSchema.safeParse({ token, type: "magiclink" }).success).toBe(
-    false,
-  );
-  expect(linkSchema.safeParse({ token: ["a"], type: "signup" }).success).toBe(
-    false,
-  );
+  expect(linkSchema.safeParse({ token }).success).toBe(true);
+  expect(linkSchema.safeParse({ token: "court" }).success).toBe(false);
+  expect(linkSchema.safeParse({ token: ["a"] }).success).toBe(false);
 });
 
 it("les e-mails contiennent le lien, protégé dans la version HTML", () => {
-  const link = "https://exemple.sn/auth/confirm?token=abc&type=signup";
-  const { confirmation, compteExistant, motDePasse } = messages;
-  for (const create of [confirmation, compteExistant, motDePasse]) {
+  const link = "https://exemple.sn/auth/confirm?suite=%2Fcommande&token=abc";
+  const { bienvenue, motDePasse } = messages;
+  for (const create of [bienvenue, motDePasse]) {
     const { subject, text, html } = create(link);
     expect(subject).not.toBe("");
     expect(text).toContain(link);

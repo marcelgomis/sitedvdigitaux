@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { testAsCustomer as test } from "./client";
 import { canUseAccounts, newEmail, signIn, waitForAccessLink } from "./comptes";
 
 test.use({ baseURL: "http://localhost:3103" });

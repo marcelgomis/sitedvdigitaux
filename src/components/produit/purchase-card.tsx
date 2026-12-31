@@ -14,7 +14,7 @@ import { Rating } from "./rating";
 const getAssurances = () => [
   "Téléchargement dès que le paiement est confirmé",
   `Paiement par ${getPaymentTexts().methods}`,
-  "Pas besoin de créer un compte",
+  "Vos achats restent dans votre compte gratuit",
 ];
 
 export function PurchaseCard({ product }: { product: Product }) {

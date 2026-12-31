@@ -3,8 +3,10 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { checkoutPath, loginPath } from "@/lib/auth/paths";
 import { getUser } from "@/lib/auth/session";
 import { liveCatalogue } from "@/lib/data/source";
+import { getSupabaseConfig } from "@/lib/env";
 import { getPaymentProvider } from "@/lib/paiement";
 import {
   type FormState,
@@ -68,15 +70,24 @@ export async function startCheckout(
     if (!(await allowAttempt("commande"))) {
       return { values, message: TOO_MANY };
     }
-    const result = await createOrder(parsed.data, {
-      catalogue: liveCatalogue,
-      store: orderStore,
-      provider,
-      userId: (await getUser())?.id,
-    });
-    if (!result.ok) return { values, message: messages[result.reason] };
-    await rememberOrder(result.token);
-    redirectUrl = result.redirectUrl;
+    const user = await getUser();
+    if (!user && getSupabaseConfig()) {
+      // Un compte est obligatoire : ici, la session s'est terminée entre-temps.
+      const { slugs } = parsed.data;
+      redirectUrl = loginPath(
+        checkoutPath(slugs.length === 1 ? slugs[0] : undefined),
+      );
+    } else {
+      const result = await createOrder(parsed.data, {
+        catalogue: liveCatalogue,
+        store: orderStore,
+        provider,
+        userId: user?.id,
+      });
+      if (!result.ok) return { values, message: messages[result.reason] };
+      await rememberOrder(result.token);
+      redirectUrl = result.redirectUrl;
+    }
   } catch (error) {
     console.error("Création de commande impossible", error);
     return {

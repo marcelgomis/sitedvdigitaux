@@ -5,23 +5,34 @@ import { ActionForm } from "@/components/ui/action-form";
 import { AuthCard } from "@/components/ui/auth-card";
 import { LoadingLines } from "@/components/ui/loading-lines";
 import { setPassword } from "@/lib/auth/actions";
+import { safeNext } from "@/lib/auth/paths";
 import { getUser, hasRecentLink } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Choisir un mot de passe" };
 
-export default function NewPasswordPage() {
+type NewPasswordProps = Pick<
+  PageProps<"/nouveau-mot-de-passe">,
+  "searchParams"
+>;
+
+export default function NewPasswordPage({
+  searchParams,
+}: PageProps<"/nouveau-mot-de-passe">) {
   return (
     <AuthCard title="Choisir un mot de passe">
       <Suspense fallback={<LoadingLines />}>
-        <NewPasswordForm />
+        <NewPasswordForm searchParams={searchParams} />
       </Suspense>
     </AuthCard>
   );
 }
 
-async function NewPasswordForm() {
+async function NewPasswordForm({ searchParams }: NewPasswordProps) {
+  const next = safeNext((await searchParams).suite);
   const user = await getUser();
-  if (!user || !(await hasRecentLink(user.client))) return <ExpiredLink />;
+  if (!user || !(await hasRecentLink(user.client))) {
+    return <ExpiredLink next={next} />;
+  }
   return (
     <div className="space-y-4">
       <p>
@@ -29,6 +40,7 @@ async function NewPasswordForm() {
       </p>
       <ActionForm
         action={setPassword}
+        hidden={{ suite: next }}
         submitLabel="Enregistrer"
         fields={[
           {

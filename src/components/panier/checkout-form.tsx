@@ -30,11 +30,19 @@ export type PaymentInfo = {
   questionsUrl?: string;
 };
 
-type CheckoutFormProps = { items: Product[]; payment: PaymentInfo };
+type CheckoutFormProps = {
+  items: Product[];
+  payment: PaymentInfo;
+  email?: string;
+};
 
 const initialState: CheckoutState = {};
 
-export function CheckoutForm({ items, payment }: CheckoutFormProps) {
+export function CheckoutForm({
+  items,
+  payment,
+  email: accountEmail = "",
+}: CheckoutFormProps) {
   const { onWhatsapp, questionsUrl } = payment;
   const [state, submit, pending] = useFormAction(
     startCheckout,
@@ -44,7 +52,7 @@ export function CheckoutForm({ items, payment }: CheckoutFormProps) {
       values: { email, phone, method },
     }),
   );
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(accountEmail);
   const total = items.reduce((sum, { price }) => sum + price, 0);
   const method = state.values?.method || "wave";
 

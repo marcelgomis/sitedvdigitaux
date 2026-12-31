@@ -16,7 +16,7 @@ produit → panier → paiement → confirmation vérifiée → téléchargement
 | Accueil, catalogue, recherche, filtres, tri, pagination | Ajouter, modifier, publier, retirer un produit |
 | Fiche produit : galerie, extrait, avis vérifiés | Envoyer les images et les fichiers vendus |
 | Favoris et panier, conservés sur l'appareil | Voir les commandes et les paiements |
-| Achat sans compte obligatoire | Renvoyer un accès, révoquer un accès |
+| Achat avec un compte gratuit, obligatoire | Renvoyer un accès, révoquer un accès |
 | Téléchargement sécurisé, « Mes achats », suivi de commande | Modérer les avis |
 | Compte : inscription, connexion, mot de passe oublié | Chiffre du jour, ventes par produit |
 | Pages légales, aide, contact | |
@@ -34,7 +34,7 @@ Le plan est écrit avec l'option recommandée. Changer une réponse modifie les 
 | D1 | Version de Next.js | **Validé : 16.5.3 au lieu de 14** (détail ci-dessous) | Phase 0 |
 | D2 | Un vendeur ou plusieurs | **Un seul : toi** | Phases 3 à 5 : inscription vendeur, vérification d'identité, commissions, reversements |
 | D3 | Prestataire de paiement | **PayDunya** (Wave + Orange Money + carte), à confirmer après lecture de sa doc officielle | Phase 5, un seul fichier adaptateur |
-| D4 | Achat sans compte | **Oui**, avec e-mail et lien d'accès sécurisé | Phases 4 et 5 |
+| D4 | Achat sans compte | **Non** : compte obligatoire, choisi par le vendeur le 30 décembre 2026. L'inscription ramène à la commande. Le reçu garde son lien d'accès sécurisé | Phases 4 et 5 |
 | D5 | Nom, logo, domaine | Nom : ZENTROsn. Logo dans `marque/`. Domaine à fournir | Phases 1, 6 et 8 |
 
 ### D1 : pourquoi je déconseille Next.js 14
@@ -344,9 +344,9 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 ### Phase 4 : authentification
 - [x] Inscription, confirmation, connexion, déconnexion, mot de passe oublié
 - [x] E-mails en français, prêts pour Resend
-- [ ] Envoi réel avec Resend : attend le nom de domaine
+- [ ] Envoi réel avec Resend : essai réussi vers l'adresse du vendeur le 30 décembre 2026, depuis le site d'essai ; l'envoi aux clients attend le nom de domaine
 - [x] `proxy.ts` et vérification dans chaque page protégée
-- [x] Rôle admin, fusion des favoris, rattachement des achats invités **après confirmation de l'e-mail**
+- [x] Rôle admin, fusion des favoris, rattachement des achats invités (retiré le 31 décembre 2026 : le compte est obligatoire, et l'inscription connecte aussitôt, sans attendre l'e-mail)
 
 **Terminé quand :** les tests prouvent que client A ne voit rien de client B, et qu'un client n'entre pas dans l'admin.
 
@@ -373,7 +373,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 
 ### Phase 7 : revue de bout en bout
 - [x] Revue de code et revue de sécurité
-- [ ] Tous les parcours sur vrai téléphone, iPhone et Android, connexion lente (achat fictif réussi sur iPhone, sur le site d'essai ; restent Android et la connexion lente)
+- [ ] Tous les parcours sur vrai téléphone, iPhone et Android, connexion lente (sur le site d'essai, commande et ouverture de WhatsApp réussies sur iPhone, essai fait aussi sur Android le 30 décembre 2026 ; restent l'inscription obligatoire sur téléphone et la connexion lente)
 - [x] Coupure réseau, double clic, retour arrière, session expirée, paiement abandonné : testés dans un navigateur, avec le vrai code PayDunya relié à un faux serveur
 - [x] Audit des dépendances
 - [x] Sauvegarde et restauration testées sur une base d'essai
