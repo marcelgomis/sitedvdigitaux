@@ -1,11 +1,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import type { CookieMethodsServer } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { io } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { getSupabaseConfig } from "@/lib/env";
+import { visitorAddress } from "@/lib/securite/adresse";
 import { type Client, unwrap } from "@/lib/supabase/clients";
 import {
   cookieOptions,
@@ -25,7 +27,8 @@ export async function getSessionClient(): Promise<Client | undefined> {
   const store = await cookies();
   // Supabase lit l'heure : jamais pendant un préchargement de page.
   await io();
-  return createSessionClient(config, {
+  const address = visitorAddress(await headers());
+  const methods: CookieMethodsServer = {
     getAll: () => store.getAll(),
     setAll(changes) {
       try {
@@ -36,7 +39,8 @@ export async function getSessionClient(): Promise<Client | undefined> {
         // Une page ne peut pas écrire de cookie : proxy.ts s'en est chargé.
       }
     },
-  });
+  };
+  return createSessionClient(config, methods, address);
 }
 
 /** Client connecté, vérifié auprès de Supabase, ou undefined. */

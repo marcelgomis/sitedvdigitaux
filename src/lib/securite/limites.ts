@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { getSupabaseConfig } from "@/lib/env";
 import { createServerClient, unwrap } from "@/lib/supabase/clients";
+import { visitorAddress } from "./adresse";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -30,9 +31,7 @@ export async function allowAttempt(
   if (!config) return true;
   const { url, secretKey } = config;
   const client = createServerClient(url, secretKey);
-  // Vercel remplace cet en-tête : un visiteur ne peut pas le falsifier.
-  const forwarded = (await headers()).get("x-forwarded-for") ?? "";
-  const values = { ip: forwarded.split(",")[0].trim(), email };
+  const values = { ip: visitorAddress(await headers()), email };
 
   // L'un après l'autre : un appareil bloqué n'épuise pas les essais de l'e-mail
   // d'un autre, et deux compteurs périmés ne se bloquent pas dans la base.

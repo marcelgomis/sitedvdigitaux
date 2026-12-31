@@ -7,6 +7,7 @@ import {
   withNext,
 } from "@/lib/auth/paths";
 import { getSupabaseConfig } from "@/lib/env";
+import { visitorAddress } from "@/lib/securite/adresse";
 import { createSessionClient, SESSION_COOKIE } from "@/lib/supabase/session";
 
 /**
@@ -24,19 +25,24 @@ export async function proxy(request: NextRequest) {
 
   let isSignedIn = false;
   if (config && hasSession) {
-    const client = createSessionClient(config, {
-      getAll: () => request.cookies.getAll(),
-      setAll(changes, headers) {
-        for (const { name, value } of changes) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
-        for (const { name, value, options } of changes) {
-          response.cookies.set(name, value, options);
-        }
-        for (const [name, value] of Object.entries(headers)) {
-          response.headers.set(name, value);
-        }
+    const client = createSessionClient(
+      config,
+      {
+        getAll: () => request.cookies.getAll(),
+        setAll(changes, headers) {
+          for (const { name, value } of changes)
+            request.cookies.set(name, value);
+          response = NextResponse.next({ request });
+          for (const { name, value, options } of changes) {
+            response.cookies.set(name, value, options);
+          }
+          for (const [name, value] of Object.entries(headers)) {
+            response.headers.set(name, value);
+          }
+        },
       },
-    });
+      visitorAddress(request.headers),
+    );
     const { data } = await client.auth.getClaims();
     isSignedIn = Boolean(data);
   }
