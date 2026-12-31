@@ -80,21 +80,13 @@ ${links && `<p style="font-size:14px;color:#525252">Si un bouton ne marche pas, 
  * peut demander un envoi à l'adresse d'un autre.
  */
 export const messages = {
-  confirmation: (link: string) =>
+  bienvenue: (link: string) =>
     build({
-      subject: `Confirmez votre compte ${site.name}`,
+      subject: `Votre compte ${site.name} est créé`,
       intro:
-        "Il reste une étape pour créer votre compte : confirmer votre adresse et choisir un mot de passe.",
-      actions: [{ label: "Confirmer mon adresse", link }],
-      note: `${ONE_HOUR} Si vous n’avez rien demandé, ignorez cet e-mail.`,
-    }),
-  compteExistant: (link: string) =>
-    build({
-      subject: `Vous avez déjà un compte ${site.name}`,
-      intro:
-        "Une inscription a été demandée avec votre adresse, mais vous avez déjà un compte. Si vous ne connaissez plus votre mot de passe, vous pouvez en choisir un nouveau.",
-      actions: [{ label: "Choisir un nouveau mot de passe", link }],
-      note: `${ONE_HOUR} Sinon, ignorez cet e-mail : votre mot de passe actuel reste valable.`,
+        "Votre compte est prêt. Vous y retrouverez vos achats et vos fichiers.",
+      actions: [{ label: "Voir mes achats", link }],
+      note: "Vous n’avez pas créé ce compte ? Choisissez un nouveau mot de passe avec « Mot de passe oublié », sur la page de connexion : vous serez alors seul à pouvoir l’ouvrir.",
     }),
   motDePasse: (link: string) =>
     build({

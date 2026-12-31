@@ -9,7 +9,7 @@ import { safeNext } from "@/lib/auth/paths";
 import { linkSchema } from "@/lib/validation/compte";
 
 export const metadata: Metadata = {
-  title: "Confirmer votre adresse",
+  title: "Nouveau mot de passe",
   // L'adresse contient un jeton : elle ne doit pas être transmise ailleurs.
   referrer: "no-referrer",
 };
@@ -20,7 +20,7 @@ export default function ConfirmPage({
   searchParams,
 }: PageProps<"/auth/confirm">) {
   return (
-    <AuthCard title="Confirmer votre adresse">
+    <AuthCard title="Nouveau mot de passe">
       <Suspense fallback={<LoadingLines />}>
         <Confirmation searchParams={searchParams} />
       </Suspense>
@@ -35,10 +35,7 @@ async function Confirmation({ searchParams }: ConfirmProps) {
   if (!parsed.success) return <ExpiredLink next={next} />;
   return (
     <div className="space-y-4">
-      <p>
-        Touchez le bouton pour confirmer votre adresse, puis choisissez votre
-        mot de passe.
-      </p>
+      <p>Touchez le bouton, puis choisissez votre nouveau mot de passe.</p>
       <ActionForm
         action={confirmLink}
         hidden={{ ...parsed.data, suite: next }}

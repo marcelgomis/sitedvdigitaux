@@ -11,6 +11,8 @@ const HOUR = 60 * MINUTE;
 const limits = {
   connexion: { ip: [30, 15 * MINUTE], email: [10, 15 * MINUTE] },
   email: { ip: [10, HOUR], email: [3, HOUR] },
+  // Limite haute : en mobile, beaucoup de clients partagent une adresse.
+  inscription: { ip: [60, HOUR], email: [5, HOUR] },
   lien: { ip: [30, HOUR] },
   suivi: { ip: [10, HOUR], email: [3, HOUR] },
   // Chaque commande crée une facture chez le prestataire.

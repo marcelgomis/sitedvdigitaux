@@ -19,8 +19,7 @@ const card = {
 /** Le client vient de toucher « Acheter ». */
 const checkoutCard = {
   title: "Créez votre compte pour commander",
-  description:
-    "C’est gratuit. Dès que votre compte est prêt, vous revenez à votre commande.",
+  description: "C’est gratuit, et vous passez directement à votre commande.",
 };
 
 type SignupProps = Pick<PageProps<"/inscription">, "searchParams">;
@@ -57,7 +56,6 @@ async function Signup({ searchParams }: SignupProps) {
       <ActionForm
         action={signUp}
         hidden={{ suite: next }}
-        once
         submitLabel="Créer mon compte"
         fields={[
           {
@@ -72,11 +70,23 @@ async function Signup({ searchParams }: SignupProps) {
             type: "email",
             name: "email",
             autoComplete: "email",
-            // Le panier est gardé par le navigateur, pas par le compte.
-            hint:
-              next === CHECKOUT_PATH
-                ? "Vous recevrez un lien pour choisir votre mot de passe. Ouvrez-le dans ce navigateur pour retrouver votre panier."
-                : "Vous recevrez un lien pour confirmer cette adresse et choisir votre mot de passe.",
+            hint: "Relisez bien l’adresse : votre reçu y sera envoyé.",
+            required: true,
+          },
+          {
+            label: "Mot de passe",
+            type: "password",
+            name: "password",
+            autoComplete: "new-password",
+            minLength: 10,
+            hint: "10 caractères au minimum.",
+            required: true,
+          },
+          {
+            label: "Confirmer le mot de passe",
+            type: "password",
+            name: "confirmation",
+            autoComplete: "new-password",
             required: true,
           },
         ]}

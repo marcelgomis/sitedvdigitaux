@@ -55,19 +55,14 @@ async function buy(page: Page, email: string) {
   ).toBeVisible();
 }
 
-async function choosePassword(
-  page: Page,
-  link: string,
-  password: string,
-  next = "/compte",
-) {
+async function choosePassword(page: Page, link: string, password: string) {
   await page.goto(link);
   await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page).toHaveURL(/\/nouveau-mot-de-passe/);
   await page.getByLabel("Mot de passe", { exact: true }).fill(password);
   await page.getByLabel("Confirmer le mot de passe").fill(password);
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page).toHaveURL(next);
+  await expect(page).toHaveURL("/compte");
 }
 
 const signOut = (page: Page) =>
@@ -75,7 +70,6 @@ const signOut = (page: Page) =>
 
 test("inscription pour acheter, achat, déconnexion et retour", async ({
   page,
-  browser,
 }) => {
   const user = { email: newEmail(), password: newPassword() };
   created.push(user);
@@ -89,19 +83,30 @@ test("inscription pour acheter, achat, déconnexion et retour", async ({
   await expect(
     page.getByRole("heading", { name: "Créez votre compte pour commander" }),
   ).toBeVisible();
-  await page.getByLabel("Nom").fill("Fatou Diop");
-  await page.getByLabel("E-mail").fill(user.email);
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText(/^Consultez vos e-mails/)).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
-
-  // Le lien peut s'ouvrir dans un autre navigateur : il connaît la commande.
-  await page.context().clearCookies();
-  const link = await waitForLink(user.email);
-  await choosePassword(page, link, user.password, checkout);
+  const signUp = page.getByRole("button", { name: "Créer mon compte" });
+  await page.getByLabel("Nom").fill("Fatou Diop");
+  await page.getByLabel("E-mail").fill(user.email);
+  const password = page.getByLabel("Mot de passe", { exact: true });
+  await password.fill(user.password);
+  await page.getByLabel("Confirmer le mot de passe").fill("autre-mot-de-passe");
+  await signUp.click();
+  await expect(
+    page.getByText("Les deux mots de passe sont différents."),
+  ).toBeVisible();
   await expect(page.getByLabel("E-mail")).toHaveValue(user.email);
+
+  // Sans attendre l'e-mail, le client arrive sur sa commande.
+  await password.fill(user.password);
+  await page.getByLabel("Confirmer le mot de passe").fill(user.password);
+  await signUp.click();
+  await expect(page).toHaveURL(checkout);
+  await expect(page.getByRole("textbox", { name: "E-mail" })).toHaveValue(
+    user.email,
+  );
   await buy(page, user.email);
+  expect((await readEmails(user.email))[0]).toContain("Votre compte est prêt");
   await page.goto("/compte");
   await expect(
     page.getByRole("heading", { name: "Bonjour Fatou Diop" }),
@@ -111,14 +116,6 @@ test("inscription pour acheter, achat, déconnexion et retour", async ({
   const file = page.getByRole("link", { name: /^Télécharger/ });
   const href = (await file.getAttribute("href"))!;
   expect((await page.request.get(href)).status()).toBe(200);
-
-  // Le même lien ne sert pas deux fois.
-  const other = await browser.newContext();
-  const stranger = await other.newPage();
-  await stranger.goto(link);
-  await stranger.getByRole("button", { name: "Continuer" }).click();
-  await expect(stranger.getByText(/Ce lien a expiré/)).toBeVisible();
-  await other.close();
 
   await signOut(page);
   await expect(page).toHaveURL("/connexion");
@@ -217,6 +214,13 @@ test("mot de passe oublié", async ({ page, browser }) => {
   const password = newPassword();
   await choosePassword(page, link, password);
 
+  // Le même lien ne sert pas deux fois.
+  const stranger = await context.newPage();
+  await stranger.goto(link);
+  await stranger.getByRole("button", { name: "Continuer" }).click();
+  await expect(stranger.getByText(/Ce lien a expiré/)).toBeVisible();
+  await stranger.close();
+
   // L'appareil déjà connecté ne l'est plus.
   await elsewhere.goto("/compte/achats");
   await expect(elsewhere).toHaveURL(/\/connexion/);
@@ -229,15 +233,16 @@ test("mot de passe oublié", async ({ page, browser }) => {
   await context.close();
 });
 
-test("une adresse déjà inscrite n'est pas révélée", async ({ page }) => {
+test("une adresse déjà inscrite garde son compte", async ({ page }) => {
   const user = await account();
   await page.goto("/inscription");
   await page.getByLabel("Nom").fill("Quelqu’un");
   await page.getByLabel("E-mail").fill(user.email);
+  const password = newPassword();
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByLabel("Confirmer le mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText(/^Consultez vos e-mails/)).toBeVisible();
-  await waitForLink(user.email);
-  expect((await readEmails(user.email))[0]).toContain("déjà un compte");
+  await expect(page.getByText(/^Un compte existe déjà/)).toBeVisible();
   // Le mot de passe d'origine reste valable.
   await signIn(page, user);
 });

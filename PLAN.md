@@ -346,7 +346,7 @@ Chaque phase se termine par une vérification dans le navigateur, un commit et t
 - [x] E-mails en français, prêts pour Resend
 - [ ] Envoi réel avec Resend : essai réussi vers l'adresse du vendeur le 30 décembre 2026, depuis le site d'essai ; l'envoi aux clients attend le nom de domaine
 - [x] `proxy.ts` et vérification dans chaque page protégée
-- [x] Rôle admin, fusion des favoris, rattachement des achats invités **après confirmation de l'e-mail**
+- [x] Rôle admin, fusion des favoris, rattachement des achats invités (retiré le 31 décembre 2026 : le compte est obligatoire, et l'inscription connecte aussitôt, sans attendre l'e-mail)
 
 **Terminé quand :** les tests prouvent que client A ne voit rien de client B, et qu'un client n'entre pas dans l'admin.
 

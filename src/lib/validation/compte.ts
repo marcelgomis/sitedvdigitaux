@@ -15,29 +15,33 @@ export const signInSchema = z.object({
     .max(200, "Ce mot de passe est trop long."),
 });
 
-export const signUpSchema = z.object({ name: nameField, email: emailField });
-
 export const resetSchema = z.object({ email: emailField });
 
-export const passwordSchema = z
-  .object({
-    // Supabase ne garde que les 72 premiers octets : on refuse au-delà.
-    password: z
-      .string()
-      .min(10, "Choisissez au moins 10 caractères.")
-      .refine((value) => new TextEncoder().encode(value).length <= 72, {
-        message: "Ce mot de passe est trop long.",
-      }),
-    confirmation: z.string(),
-  })
-  .refine(({ password, confirmation }) => password === confirmation, {
-    path: ["confirmation"],
-    message: "Les deux mots de passe sont différents.",
-  });
+const newPassword = {
+  // Supabase ne garde que les 72 premiers octets : on refuse au-delà.
+  password: z
+    .string()
+    .min(10, "Choisissez au moins 10 caractères.")
+    .refine((value) => new TextEncoder().encode(value).length <= 72, {
+      message: "Ce mot de passe est trop long.",
+    }),
+  confirmation: z.string(),
+};
+const isSame = (value: { password: string; confirmation: string }) =>
+  value.password === value.confirmation;
+const notSame = {
+  path: ["confirmation"],
+  message: "Les deux mots de passe sont différents.",
+};
+
+export const passwordSchema = z.object(newPassword).refine(isSame, notSame);
+
+export const signUpSchema = z
+  .object({ name: nameField, email: emailField, ...newPassword })
+  .refine(isSame, notSame);
 
 export const linkSchema = z.object({
   token: z.string().regex(/^[\w-]{20,200}$/),
-  type: z.enum(["signup", "recovery"]),
 });
 
 export const profileSchema = z.object({

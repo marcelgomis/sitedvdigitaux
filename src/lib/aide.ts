@@ -16,7 +16,7 @@ export const getMainQuestions = (): Question[] => [
   {
     question: "Faut-il créer un compte pour acheter ?",
     answer:
-      "Oui. Il est gratuit : vous confirmez votre e-mail et choisissez un mot de passe. Vous retrouvez ensuite vos achats et vos favoris sur tous vos appareils.",
+      "Oui. Il est gratuit et se crée en une minute, avec votre e-mail et un mot de passe. Vous retrouvez ensuite vos achats et vos favoris sur tous vos appareils.",
   },
   {
     question: "Quels moyens de paiement acceptez-vous ?",
